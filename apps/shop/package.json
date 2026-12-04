@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --import tsx src/server.ts",
-    "test": "node --import tsx --test --test-concurrency=1 src/*.test.ts"
+    "test": "node --import tsx --test --test-timeout=60000 --test-concurrency=1 src/*.test.ts"
   },
   "dependencies": {
     "@types/pg": "^8.23.1",

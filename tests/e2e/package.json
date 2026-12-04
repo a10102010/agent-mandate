@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "VERIFIER_DEV_INMEMORY=1 node --import tsx --test flow.test.ts"
+    "test": "VERIFIER_DEV_INMEMORY=1 node --import tsx --test --test-timeout=60000 flow.test.ts"
   },
   "dependencies": {
     "agent-mandate-sdk": "file:../../sdk",

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "npx tsx src/index.ts",
-    "test": "node --import tsx --test src/*.test.ts"
+    "test": "node --import tsx --test --test-timeout=60000 src/*.test.ts"
   },
   "dependencies": {
     "agent-mandate-sdk": "file:../../sdk",

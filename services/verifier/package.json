@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --import tsx src/server.ts",
-    "test": "VERIFIER_DEV_INMEMORY=1 node --import tsx --test --test-concurrency=1 src/*.test.ts"
+    "test": "VERIFIER_DEV_INMEMORY=1 node --import tsx --test --test-timeout=60000 --test-concurrency=1 src/*.test.ts"
   },
   "dependencies": {
     "agent-mandate-sdk": "file:../../sdk",
