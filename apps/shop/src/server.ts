@@ -8,6 +8,8 @@
  */
 
 import express from 'express';
+import nacl from 'tweetnacl';
+import bs58 from 'bs58';
 import {
   generateEd25519KeyPair,
   signCart,
@@ -21,6 +23,12 @@ app.use(express.json());
 let merchantKeyPair: KeyPair | null = null;
 
 function getMerchantKey(): KeyPair {
+  if (!merchantKeyPair && process.env.MERCHANT_SECRET_KEY) {
+    // Fixed cart-signing key (registered in the verifier's merchant registry).
+    const kp = nacl.sign.keyPair.fromSecretKey(bs58.decode(process.env.MERCHANT_SECRET_KEY));
+    merchantKeyPair = { scheme: 'ed25519', pubkey: bs58.encode(kp.publicKey), secretKey: kp.secretKey } as KeyPair;
+    console.log(`[shop] Merchant key (fixed): ${merchantKeyPair.pubkey}`);
+  }
   if (!merchantKeyPair) {
     merchantKeyPair = generateEd25519KeyPair();
     console.log(`[shop] Merchant key: ${merchantKeyPair.pubkey}`);

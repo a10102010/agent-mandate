@@ -38,6 +38,9 @@ CREATE INDEX IF NOT EXISTS idx_verdicts_agent ON verdicts (agent_pubkey);
 -- Signed verdict timestamp (part of the signed payload, needed to re-verify the signature)
 ALTER TABLE verdicts ADD COLUMN IF NOT EXISTS verdict_ts TEXT;
 
+-- Verdicts produced by test runs against a live deployment (excluded from public counts)
+ALTER TABLE verdicts ADD COLUMN IF NOT EXISTS test BOOLEAN NOT NULL DEFAULT false;
+
 -- Append-only budget ledger. ledger.spent is a running counter kept in the same
 -- transaction; ledger_entries is the audit trail (never updated, never deleted).
 -- RESERVE: +amount on APPROVE. RELEASE_*: -amount when the payment did not happen

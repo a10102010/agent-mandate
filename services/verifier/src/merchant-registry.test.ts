@@ -88,3 +88,23 @@ describe('merchant registry binding', () => {
     assert.ok(r.result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
   });
 });
+
+describe('stats: signature breakdown', () => {
+  it('counts unsigned, revoked-key verdicts and test runs; approved/rejected exclude tests', async (t) => {
+    if (!pgAvailable) return t.skip('Postgres not available');
+    const fakeRevoked = 'RevokedTestKey1111111111111111111111111111';
+    const base = await store.getStats([fakeRevoked]);
+    await pool.query(`INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, decision, liability, verdict_signature, verifier_pubkey, test)
+      VALUES ('s','s','stat-1','APPROVE','PRINCIPAL',NULL,NULL,false), ('s','s','stat-2','APPROVE','PRINCIPAL','sig',$1,false), ('s','s','stat-3','REJECT','AGENT_PROVIDER','sig',$1,true)`, [fakeRevoked]);
+    try {
+      const after = await store.getStats([fakeRevoked]);
+      assert.equal(after.signatures.unsigned - base.signatures.unsigned, 1);
+      assert.equal(after.signatures.revokedKey - base.signatures.revokedKey, 2);
+      assert.equal(after.test - base.test, 1);
+      assert.equal(after.approved - base.approved, 2);
+      assert.equal(after.rejected - base.rejected, 0, 'test verdicts excluded');
+    } finally {
+      await pool.query("DELETE FROM verdicts WHERE attestation_hash IN ('stat-1','stat-2','stat-3')");
+    }
+  });
+});

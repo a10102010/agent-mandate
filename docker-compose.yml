@@ -26,7 +26,8 @@ services:
       dockerfile: services/verifier/Dockerfile
     container_name: mandate-verifier
     # Secret lives outside the repo: ${FIVEFIELD_DIR}/verifier.env (chmod 600) with
-    # VERIFIER_SECRET_KEY=<base58>. FIVEFIELD_DIR is set in .env (not in git).
+    # VERIFIER_SECRET_KEY=<base58> and ADMIN_API_KEY=<random> (merchant registry).
+    # FIVEFIELD_DIR is set in .env (not in git).
     env_file:
       - ${FIVEFIELD_DIR}/verifier.env
     restart: unless-stopped
@@ -36,7 +37,6 @@ services:
     environment:
       DATABASE_URL: postgresql://${PG_USER:-mandate}:${PG_PASSWORD}@postgres:5432/${PG_DB:-mandate}
       PORT: "3200"
-      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
     ports:
       - "127.0.0.1:3200:3200"
     healthcheck:
@@ -66,6 +66,9 @@ services:
       context: .
       dockerfile: apps/shop/Dockerfile
     container_name: mandate-shop
+    # MERCHANT_SECRET_KEY=<base58>: fixed cart-signing key, registered in the verifier.
+    env_file:
+      - ${FIVEFIELD_DIR}/shop.env
     restart: unless-stopped
     environment:
       PORT: "3300"

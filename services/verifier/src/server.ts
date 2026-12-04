@@ -243,7 +243,7 @@ app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'mandate-ver
 /** GET /stats — public stats */
 app.get("/stats", async (_req, res) => {
   try {
-    const stats = await store.getStats();
+    const stats = await store.getStats(REVOKED_KEYS.map(k => k.pubkey));
     res.json({ ...stats, service: "mandate-clearing", uptime: process.uptime() });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

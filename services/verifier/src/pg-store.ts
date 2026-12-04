@@ -307,12 +307,35 @@ export class PgStore {
     return res.rowCount! > 0;
   }
 
-  async getStats(): Promise<{ mandates: number; verdicts: number; approved: number; rejected: number }> {
+  /**
+   * Public counts. `signatures` splits all verdicts by how they are signed:
+   * unsigned (before verdict signing existed), revokedKey (signed with a key in
+   * revoked-keys.json), currentKey, otherKey. `test` = verdicts marked as test runs;
+   * approved/rejected exclude them.
+   */
+  async getStats(revokedPubkeys: string[] = []): Promise<{
+    mandates: number; verdicts: number; approved: number; rejected: number; test: number;
+    signatures: { unsigned: number; revokedKey: number; currentKey: number; otherKey: number };
+  }> {
+    const current = this.verifierKp?.pubkey ?? '';
     const [vRes, lRes] = await Promise.all([
-      this.pool.query(`SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE decision = 'APPROVE') AS approved, COUNT(*) FILTER (WHERE decision = 'REJECT') AS rejected FROM verdicts`),
+      this.pool.query(
+        `SELECT COUNT(*) AS total,
+                COUNT(*) FILTER (WHERE decision = 'APPROVE' AND NOT test) AS approved,
+                COUNT(*) FILTER (WHERE decision = 'REJECT' AND NOT test) AS rejected,
+                COUNT(*) FILTER (WHERE test) AS test,
+                COUNT(*) FILTER (WHERE verdict_signature IS NULL) AS unsigned,
+                COUNT(*) FILTER (WHERE verdict_signature IS NOT NULL AND verifier_pubkey = ANY($1::text[])) AS revoked_key,
+                COUNT(*) FILTER (WHERE verdict_signature IS NOT NULL AND verifier_pubkey = $2) AS current_key,
+                COUNT(*) FILTER (WHERE verdict_signature IS NOT NULL AND verifier_pubkey <> $2 AND NOT (verifier_pubkey = ANY($1::text[]))) AS other_key
+         FROM verdicts`, [revokedPubkeys, current]),
       this.pool.query('SELECT COUNT(*) AS total FROM ledger'),
     ]);
-    return { mandates: Number(lRes.rows[0].total), verdicts: Number(vRes.rows[0].total), approved: Number(vRes.rows[0].approved), rejected: Number(vRes.rows[0].rejected) };
+    const r = vRes.rows[0];
+    return {
+      mandates: Number(lRes.rows[0].total), verdicts: Number(r.total), approved: Number(r.approved), rejected: Number(r.rejected), test: Number(r.test),
+      signatures: { unsigned: Number(r.unsigned), revokedKey: Number(r.revoked_key), currentKey: Number(r.current_key), otherKey: Number(r.other_key) },
+    };
   }
 
   async listVerdicts(limit: number = 100): Promise<Array<Record<string, unknown>>> {
