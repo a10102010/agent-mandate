@@ -1,6 +1,6 @@
 # Security notes
 
-Last updated: 2026-12-04 20:31 CET · Stripe sandbox evidence: https://www.north7.ai/mandate/stripe-sandbox-2026-12-04.html · Overview: https://www.north7.ai/mandate.html
+Last updated: 2026-12-04 20:31 CET · [Stripe sandbox evidence](https://www.north7.ai/mandate/stripe-sandbox-2026-12-04.html) · [Overview](https://www.north7.ai/mandate.html)
 
 ## 2026-12-04: Hosted verifier signing key was public, rotated
 
