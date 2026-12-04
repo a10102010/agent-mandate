@@ -446,7 +446,7 @@ async function main() {
   WHSEC = execFileSync('stripe', ['listen', '--print-secret', '--api-key', STRIPE_KEY]).toString().trim();
   if (!WHSEC.startsWith('whsec_')) throw new Error('could not get webhook secret from stripe CLI');
   await start('stripe-listen', 'stripe', ['listen', '--api-key', STRIPE_KEY, '--forward-to', `${AURL}/stripe/webhook`,
-    '--events', 'payment_intent.succeeded,payment_intent.payment_failed,charge.refunded,charge.dispute.created'], HERE, {}, /Ready!/);
+    '--events', 'payment_intent.succeeded,payment_intent.processing,payment_intent.payment_failed,charge.refunded,charge.dispute.created'], HERE, {}, /Ready!/);
   const cliVersion = execFileSync('stripe', ['version']).toString().split('\n')[0].trim();
   await pool.query(readFileSync(join(ROOT, 'services/verifier/src/schema.sql'), 'utf8'));
   await pool.query(readFileSync(join(ROOT, 'apps/shop/src/stripe-schema.sql'), 'utf8'));

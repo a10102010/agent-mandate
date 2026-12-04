@@ -74,6 +74,9 @@ export function buildPaymentIntentParams(o: {
       payment_method: o.buyer.paymentMethod,
       off_session: true,
       confirm: true,
+      // Planner/docs: automatic payment methods; redirects are impossible off-session
+      // (no customer present), so they are disabled and no return_url is needed.
+      automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
       metadata: o.metadata,
     },
     { idempotencyKey: o.idempotencyKey },
@@ -150,6 +153,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
 
     switch (event.type) {
       case 'payment_intent.succeeded':
+      case 'payment_intent.processing':
       case 'payment_intent.payment_failed':
         piId = obj.id; amount = obj.amount;
         verdictId = await verdictForPi(piId, obj.metadata);
@@ -187,6 +191,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
     let ledger: unknown = null;
     if (piId) {
       const status = event.type === 'payment_intent.succeeded' ? 'succeeded'
+        : event.type === 'payment_intent.processing' ? 'processing'
         : event.type === 'payment_intent.payment_failed' ? 'failed'
         : event.type === 'charge.refunded' ? 'refunded' : 'disputed';
       await cfg.pool.query('UPDATE stripe_payments SET status = $2 WHERE payment_intent_id = $1', [piId, status]);

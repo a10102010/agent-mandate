@@ -153,6 +153,7 @@ describe('enforce mode (fake Stripe)', () => {
     assert.equal(c.params.currency, 'eur');
     assert.equal(c.params.off_session, true);
     assert.equal(c.params.confirm, true);
+    assert.deepEqual(c.params.automatic_payment_methods, { enabled: true, allow_redirects: 'never' });
     for (const k of ['mandateHash', 'attestationHash', 'verdictId', 'verifierPubkey', 'liabilityModel']) assert.ok(c.params.metadata[k], `metadata.${k}`);
     assert.equal(c.params.metadata.verdictId, String(r.body.verdictId));
     assert.ok(r.body.verdictSignature && r.body.verdictTs);
