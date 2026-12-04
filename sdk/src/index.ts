@@ -29,6 +29,7 @@ export {
   type AttestOrderInput,
 } from './mandate.js';
 export { verifyOrder, type VerifyOrderInput } from './verifier.js';
+export { WILDCARD, CURRENT_MANDATE_VERSION, isWildcard, listAllows, validateMandateStructure } from './scope.js';
 export { type NonceRegistry, InMemoryNonceRegistry } from './nonce.js';
 export type {
   Principal,

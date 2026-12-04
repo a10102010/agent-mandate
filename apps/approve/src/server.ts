@@ -9,9 +9,12 @@
 
 import express from 'express';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
 import {
   issueMandate,
+  validateMandateStructure,
+  CURRENT_MANDATE_VERSION,
   generateEd25519KeyPair,
   pubkeyToBase58,
   type Mandate,
@@ -56,6 +59,9 @@ export function decodeMandateRequest(b64: string): MandateRequest {
   if (!req.mandateId || !req.agent?.id || !req.constraints?.currency || !req.constraints?.maxTotal) {
     throw new Error('Invalid mandate request: missing required fields');
   }
+  // Schema v2: merchants and categories required, non-empty, '*' only as the sole entry
+  const structureError = validateMandateStructure({ version: CURRENT_MANDATE_VERSION, constraints: req.constraints });
+  if (structureError) throw new Error(`Invalid mandate request: ${structureError}`);
   return req;
 }
 
@@ -138,7 +144,12 @@ app.get('/principal/pubkey', (_req, res) => {
 const PORT = parseInt(process.env.PORT ?? '3100');
 export { app };
 
-if (process.argv[1]?.includes('server')) {
+// Listen only when executed directly (not when imported, e.g. by server.test.ts,
+// whose path also contains "server" and previously kept the test process alive).
+const isMain = (() => {
+  try { return !!process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+})();
+if (isMain) {
   app.listen(PORT, () => {
     console.log(`[approve] Mandate approval service on :${PORT}`);
     console.log(`[approve] Principal pubkey: ${getPrincipalKey().pubkey}`);

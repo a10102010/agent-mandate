@@ -34,6 +34,7 @@ function verdictPayload(v: any) {
   return canonicalize({
     attestationHash: v.attestationHash, decision: v.decision, liability: v.liability, mandateHash: v.mandateHash,
     orderHash: v.orderHash, remainingBudget: v.remainingBudget, ts: v.verdictTs, violations: v.violations,
+    wildcard: v.wildcard ?? undefined, // v2 only
   });
 }
 

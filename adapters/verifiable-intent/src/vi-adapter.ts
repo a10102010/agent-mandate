@@ -306,10 +306,18 @@ export function fromVIRecord(input: {
     );
   }
 
-  warnings.push('FIELD_NOT_EXPRESSIBLE: VI has no category allowlist');
+  // Schema v2: unrestricted lists are the explicit wildcard ["*"]
+  if (!constraints.categories?.length) {
+    constraints.categories = ['*'];
+    warnings.push('FIELD_NOT_EXPRESSIBLE: VI has no category allowlist (categories set to wildcard "*")');
+  }
+  if (!constraints.merchants?.length) {
+    constraints.merchants = ['*'];
+    warnings.push('WILDCARD_MERCHANT: VI mandate has no merchant restriction (merchants set to wildcard "*")');
+  }
 
   const mandate: Mandate = {
-    version: '1',
+    version: '2',
     mandateId: `vi-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     principal: {
       scheme: 'es256',

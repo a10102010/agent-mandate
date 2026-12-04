@@ -55,14 +55,16 @@ function signVerdict(result: VerifyResult, ts: string, verifierKp: { secretKey: 
     remainingBudget: result.remainingBudget,
     ts,
     violations: result.violations,
+    // v2 only; undefined for v1 → omitted by canonicalize, so v1 verdict bytes are unchanged
+    wildcard: result.wildcard,
   });
   const message = new TextEncoder().encode(payload);
   const sig = signEd25519(message, verifierKp.secretKey);
   return signatureToBase58(sig);
 }
 
-const INSERT_VERDICT = `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey, verdict_ts)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`;
+const INSERT_VERDICT = `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey, verdict_ts, wildcard)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`;
 
 export class PgStore {
   pool: Pool;
@@ -80,6 +82,7 @@ export class PgStore {
     const res = await q.query(INSERT_VERDICT, [
       result.mandateHash, result.orderHash, result.attestationHash, traceHash, result.decision, result.liability,
       JSON.stringify(result.violations), result.remainingBudget, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null, ts,
+      result.wildcard ? JSON.stringify(result.wildcard) : null,
     ]);
     return { verdictId: res.rows[0].id, verdictSignature: verdictSig ?? undefined, verdictTs: ts };
   }
@@ -340,7 +343,7 @@ export class PgStore {
 
   async listVerdicts(limit: number = 100): Promise<Array<Record<string, unknown>>> {
     const res = await this.pool.query(
-      `SELECT id, mandate_hash, order_hash, attestation_hash, agent_pubkey, decision, liability, violations, remaining_budget, verdict_signature, verifier_pubkey, verdict_ts, created_at
+      `SELECT id, mandate_hash, order_hash, attestation_hash, agent_pubkey, decision, liability, violations, remaining_budget, verdict_signature, verifier_pubkey, verdict_ts, wildcard, created_at
        FROM verdicts ORDER BY id DESC LIMIT $1`, [limit]);
     return res.rows;
   }

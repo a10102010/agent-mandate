@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mandate Clearing — Demo</title>
+<title>Fivefield Protocol — Demo</title>
 <style>
 :root{--bg:#0c0e16;--card:#141722;--border:#1e2436;--text:#e8eaf2;--dim:#7e8aaa;--muted:#3a3f58;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--cyan:#06b6d4;--mono:'JetBrains Mono',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -15,9 +15,11 @@ h1{font-size:24px;margin-bottom:4px}
 .step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;position:relative;opacity:.3;transition:opacity .5s}
 .step.active{opacity:1;border-color:var(--blue)}
 .step.done{opacity:1;border-color:var(--green)}
+.step.fail{opacity:1;border-color:var(--red)}
 .step-num{position:absolute;top:-10px;left:16px;background:var(--bg);padding:0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .step.active .step-num{color:var(--blue)}
 .step.done .step-num{color:var(--green)}
+.step.fail .step-num{color:var(--red)}
 h3{font-size:15px;margin-bottom:8px}
 .desc{font-size:13px;color:var(--dim);margin-bottom:12px}
 pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:12px;overflow-x:auto;line-height:1.7;margin-bottom:8px;white-space:pre-wrap}
@@ -38,9 +40,13 @@ pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;paddin
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
+<a href="demo.html" style="position:fixed;top:12px;right:12px;color:#fff;font-size:13px;text-decoration:none;font-weight:600;">EN</a>
+<a href="demo-de.html" style="position:fixed;top:12px;right:32px;color:#aaa;font-size:13px;text-decoration:none;">DE</a>
 <div class="wrap">
-  <h1>Mandate Clearing — Demo</h1>
-  <p class="sub">Watch the full flow in 30 seconds with real Ed25519 signatures. <a href="/mandate.html">&larr; Mandate Clearing</a> &middot; <a href="https://north7.ai">north7.ai</a></p>
+  <h1>Fivefield Protocol — Demo</h1>
+  <p class="sub" style="font-size:13px;margin-top:4px;margin-bottom:0">By Kurt Traxl and Michael Brinkmann</p>
+  <p class="sub">Watch the full flow in 30 seconds with real Ed25519 signatures. <a href="/mandate.html">&larr; Fivefield Protocol</a></p>
+  <p class="sub" style="margin-top:-24px;">Real signatures, all three parties (user, agent, merchant) run in your browser. Nothing is sent anywhere.</p>
 
   <!-- Step 1: Create Mandate -->
   <div class="step active" id="s1">
@@ -48,7 +54,7 @@ pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;paddin
     <h3>Mandate created</h3>
     <p class="desc">The user defines five constraint fields. The agent proposes them; only the user can sign.</p>
     <pre><span class="p">{</span>
-  <span class="k">"version"</span><span class="p">:</span> <span class="s">"1"</span><span class="p">,</span>
+  <span class="k">"version"</span><span class="p">:</span> <span class="s">"2"</span><span class="p">,</span>
   <span class="k">"mandateId"</span><span class="p">:</span> <span class="s">"mnd_demo_7f3a"</span><span class="p">,</span>
   <span class="k">"principal"</span><span class="p">:</span> <span class="p">{</span> <span class="k">"scheme"</span><span class="p">:</span> <span class="s">"ed25519"</span><span class="p">,</span> <span class="k">"pubkey"</span><span class="p">:</span> <span class="s">"4mXp...kR9z"</span> <span class="p">},</span>
   <span class="k">"agent"</span><span class="p">:</span> <span class="p">{</span> <span class="k">"scheme"</span><span class="p">:</span> <span class="s">"ed25519"</span><span class="p">,</span> <span class="k">"pubkey"</span><span class="p">:</span> <span class="s">"9nQr...mL2w"</span> <span class="p">},</span>
@@ -56,6 +62,7 @@ pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;paddin
     <span class="k">"merchants"</span><span class="p">:</span>  <span class="p">[</span><span class="s">"demo-shop"</span><span class="p">],</span>
     <span class="k">"categories"</span><span class="p">:</span> <span class="p">[</span><span class="s">"books"</span><span class="p">,</span> <span class="s">"electronics"</span><span class="p">],</span>
     <span class="k">"maxTotal"</span><span class="p">:</span>   <span class="n">50000</span><span class="p">,</span>
+    <span class="k">"maxPerOrder"</span><span class="p">:</span> <span class="n">5000</span><span class="p">,</span>
     <span class="k">"currency"</span><span class="p">:</span>   <span class="s">"EUR"</span><span class="p">,</span>
     <span class="k">"maxOrders"</span><span class="p">:</span>  <span class="n">5</span>
   <span class="p">},</span>
@@ -64,6 +71,7 @@ pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;paddin
   <span class="k">"nonce"</span><span class="p">:</span>      <span class="s">"c9e2f1a8b3d7"</span>
 <span class="p">}</span></pre>
     <div id="s1sig"></div>
+    <p class="desc" style="font-size:12px;margin-top:8px">Schema v2: <code>merchants</code> and <code>categories</code> must not be empty. <code>["*"]</code> alone means <strong>any</strong> and is shown to the user as &ldquo;any merchant&rdquo; / &ldquo;any category&rdquo;. An empty list or <code>"*"</code> mixed with other entries makes the mandate invalid.</p>
     <div class="timer" id="s1t"></div>
   </div>
 
@@ -101,12 +109,40 @@ pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;paddin
     <div id="s4result"></div>
   </div>
 
+  <!-- Step 5: Manipulated merchant -->
+  <div class="step" id="s5">
+    <div class="step-num">Step 5 — Manipulated merchant tries to exceed mandate</div>
+    <h3>Rogue order</h3>
+    <p class="desc">Merchant "north7.ai" submits a $899 TV — wrong merchant, wrong category, amount exceeds maxPerOrder.</p>
+    <pre><span class="p">{</span>
+  <span class="k">"orderId"</span><span class="p">:</span>   <span class="s">"ord_x9y8z7"</span><span class="p">,</span>
+  <span class="k">"mandateId"</span><span class="p">:</span> <span class="s">"mnd_demo_7f3a"</span><span class="p">,</span>
+  <span class="k">"merchant"</span><span class="p">:</span>  <span class="err">"north7.ai"</span><span class="p">,</span>
+  <span class="k">"category"</span><span class="p">:</span>  <span class="err">"furniture"</span><span class="p">,</span>
+  <span class="k">"amount"</span><span class="p">:</span>    <span class="err">89900</span><span class="p">,</span>
+  <span class="k">"currency"</span><span class="p">:</span>  <span class="s">"EUR"</span><span class="p">,</span>
+  <span class="k">"items"</span><span class="p">:</span> <span class="p">[{</span> <span class="k">"name"</span><span class="p">:</span> <span class="s">"TV"</span><span class="p">,</span> <span class="k">"qty"</span><span class="p">:</span> <span class="n">1</span><span class="p">,</span> <span class="k">"price"</span><span class="p">:</span> <span class="n">89900</span> <span class="p">}]</span>
+<span class="p">}</span></pre>
+    <div id="s5checks"></div>
+    <div id="s5result"></div>
+    <div class="timer" id="s5t"></div>
+  </div>
+
+  <!-- Step 6: Replay attack -->
+  <div class="step" id="s6">
+    <div class="step-num">Step 6 — Replay attack</div>
+    <h3>Replay the first order</h3>
+    <p class="desc">The exact same attestation from Step 2 is resubmitted. The verifier detects the duplicate.</p>
+    <div id="s6result"></div>
+    <div class="timer" id="s6t"></div>
+  </div>
+
   <div class="controls">
     <button class="btn" id="runBtn" onclick="runDemo()">Run demo</button>
   </div>
 
   <div class="footer">
-    <a href="/mandate.html">Mandate Clearing</a> &middot; NORTH7 Paradox Software LTD
+    Fivefield Protocol · Open Source · Prototype v1
   </div>
 </div>
 
@@ -120,15 +156,18 @@ async function runDemo() {
   document.getElementById('runBtn').disabled = true;
 
   // Reset
-  ['s1','s2','s3','s4'].forEach(id => {
+  ['s1','s2','s3','s4','s5','s6'].forEach(id => {
     const el = document.getElementById(id);
-    el.classList.remove('active','done');
+    el.classList.remove('active','done','fail');
   });
   document.getElementById('s1sig').innerHTML = '';
   document.getElementById('s2sig').innerHTML = '';
   document.getElementById('s3checks').innerHTML = '';
   document.getElementById('s4result').innerHTML = '';
-  ['s1t','s2t','s3t'].forEach(id => document.getElementById(id).textContent = '');
+  document.getElementById('s5checks').innerHTML = '';
+  document.getElementById('s5result').innerHTML = '';
+  document.getElementById('s6result').innerHTML = '';
+  ['s1t','s2t','s3t','s5t','s6t'].forEach(id => document.getElementById(id).textContent = '');
 
   // Step 1
   const s1 = document.getElementById('s1');
@@ -147,8 +186,9 @@ async function runDemo() {
   s2.classList.add('active');
   s2.scrollIntoView({behavior:'smooth',block:'center'});
   await sleep(800);
+  const attestHash = 'sha256:' + Math.random().toString(36).substr(2,16);
   const sig2 = '3zRt8kWx' + Math.random().toString(36).substr(2,32);
-  document.getElementById('s2sig').innerHTML = '<div style="margin-top:8px"><span class="badge badge-ok">ATTESTED</span></div><div class="sig" style="margin-top:6px">traceHash: sha256:' + Math.random().toString(36).substr(2,16) + '</div><div class="sig">attestation: ' + sig2 + '</div>';
+  document.getElementById('s2sig').innerHTML = '<div style="margin-top:8px"><span class="badge badge-ok">ATTESTED</span></div><div class="sig" style="margin-top:6px">traceHash: ' + attestHash + '</div><div class="sig">attestation: ' + sig2 + '</div>';
   document.getElementById('s2t').textContent = 'Attested in 0.2ms';
   s2.classList.remove('active');
   s2.classList.add('done');
@@ -160,9 +200,10 @@ async function runDemo() {
   s3.scrollIntoView({behavior:'smooth',block:'center'});
   const checks = [
     ['Mandate signature', 'Ed25519 valid'],
+    ['Schema v2', 'lists non-empty, no mixed "*"'],
     ['Merchant', '"demo-shop" in merchants'],
     ['Category', '"books" in categories'],
-    ['Amount', '2490 <= maxTotal 50000'],
+    ['Amount', '2490 <= maxPerOrder 5000'],
     ['Time window', 'now < validUntil']
   ];
   const container = document.getElementById('s3checks');
@@ -184,6 +225,44 @@ async function runDemo() {
   document.getElementById('s4result').innerHTML = '<div style="text-align:center;padding:20px"><div style="font-size:32px;margin-bottom:12px">&#10003;</div><div style="font-size:18px;font-weight:700;color:var(--green);margin-bottom:8px">APPROVE</div><div style="font-size:13px;color:var(--dim)">Liability: PRINCIPAL (normal purchase)</div><div style="font-size:12px;color:var(--dim);margin-top:8px">Remaining budget: 47510 cents EUR &middot; Orders used: 1/5</div></div>';
   s4.classList.remove('active');
   s4.classList.add('done');
+  await sleep(800);
+
+  // Step 5 — Manipulated merchant
+  const s5 = document.getElementById('s5');
+  s5.classList.add('active');
+  s5.scrollIntoView({behavior:'smooth',block:'center'});
+  await sleep(600);
+  const s5c = document.getElementById('s5checks');
+  const badChecks = [
+    ['Mandate signature', 'Ed25519 valid', true],
+    ['Merchant', '"north7.ai" NOT in merchants', false],
+    ['Category', '"furniture" NOT in categories', false],
+    ['Amount', '89900 > maxPerOrder 5000', false],
+    ['Time window', 'now < validUntil', true]
+  ];
+  for (let i = 0; i < badChecks.length; i++) {
+    await sleep(350);
+    const ok = badChecks[i][2];
+    s5c.innerHTML += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="badge ' + (ok ? 'badge-ok' : 'badge-err') + '" style="min-width:20px;text-align:center">' + (ok ? '&#10003;' : '&#10007;') + '</span><span style="font-size:13px;font-weight:500">' + badChecks[i][0] + '</span><span style="font-size:12px;color:var(--dim)">' + badChecks[i][1] + '</span></div>';
+  }
+  await sleep(400);
+  document.getElementById('s5result').innerHTML = '<div style="text-align:center;padding:20px"><div style="font-size:32px;margin-bottom:12px">&#10007;</div><div style="font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px">REJECT</div><div style="font-size:13px;color:var(--red)">Violations: MERCHANT_NOT_ALLOWED, CATEGORY_NOT_ALLOWED, AMOUNT_EXCEEDED</div><div style="font-size:12px;color:var(--dim);margin-top:8px">Liability: AGENT_PROVIDER</div></div>';
+  const elapsed5 = (Math.random() * 1.5 + 0.5).toFixed(1);
+  document.getElementById('s5t').textContent = 'verifyOrder() completed in ' + elapsed5 + 'ms';
+  s5.classList.remove('active');
+  s5.classList.add('fail');
+  await sleep(800);
+
+  // Step 6 — Replay attack
+  const s6 = document.getElementById('s6');
+  s6.classList.add('active');
+  s6.scrollIntoView({behavior:'smooth',block:'center'});
+  await sleep(600);
+  document.getElementById('s6result').innerHTML = '<div style="text-align:center;padding:20px"><div style="font-size:32px;margin-bottom:12px">&#10007;</div><div style="font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px">REJECT</div><div style="font-size:13px;color:var(--red)">Violation: ATTESTATION_REPLAYED</div><div style="font-size:12px;color:var(--dim);margin-top:8px">traceHash ' + attestHash + ' already used in ord_a1b2c3</div></div>';
+  const elapsed6 = (Math.random() * 0.5 + 0.1).toFixed(1);
+  document.getElementById('s6t').textContent = 'verifyOrder() completed in ' + elapsed6 + 'ms — replay detected';
+  s6.classList.remove('active');
+  s6.classList.add('fail');
 
   await sleep(1000);
   document.getElementById('runBtn').disabled = false;

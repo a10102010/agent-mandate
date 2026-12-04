@@ -60,13 +60,23 @@ if (reqB64) {
   try {
     mandateReq = JSON.parse(atob(reqB64.replace(/-/g,'+').replace(/_/g,'/')));
     document.getElementById('f-agent').textContent = mandateReq.agent?.id || '—';
-    const merchants = mandateReq.constraints?.merchants;
-    document.getElementById('f-merchant').textContent = merchants?.length ? merchants.join(', ') : 'Any';
+    // Schema v2: ["*"] = any (shown prominently); empty lists are rejected by the server
+    const showList = (id, list, anyLabel) => {
+      const el = document.getElementById(id);
+      if (Array.isArray(list) && list.length === 1 && list[0] === '*') {
+        el.innerHTML = '<strong style="color:#e0a040">' + anyLabel + '</strong> <span style="opacity:.7">(wildcard "*": the agent may buy from any)</span>';
+      } else if (Array.isArray(list) && list.length) {
+        el.textContent = list.join(', ');
+      } else {
+        el.textContent = 'invalid: list is empty';
+        el.style.color = '#e05050';
+      }
+    };
+    showList('f-merchant', mandateReq.constraints?.merchants, 'ANY MERCHANT');
     const max = mandateReq.constraints?.maxTotal || 0;
     const cur = mandateReq.constraints?.currency || '???';
     document.getElementById('f-budget').textContent = `${(max/100).toFixed(2)} ${cur}`;
-    const cats = mandateReq.constraints?.categories;
-    document.getElementById('f-categories').textContent = cats?.length ? cats.join(', ') : 'Any';
+    showList('f-categories', mandateReq.constraints?.categories, 'ANY CATEGORY');
     document.getElementById('f-valid').textContent = `${mandateReq.validHours || '?'} hours`;
   } catch(e) {
     showResult('err', 'Failed to decode mandate request: ' + e.message);

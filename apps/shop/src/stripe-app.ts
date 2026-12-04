@@ -291,6 +291,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
       violations: verdict.violations, remainingBudget: verdict.remainingBudget,
       verdictSignature: verdict.verdictSignature, verdictTs: verdict.verdictTs, verifierPubkey: verdict.verifierPubkey,
       mandateHash: verdict.mandateHash, orderHash: verdict.orderHash, attestationHash: verdict.attestationHash,
+      ...(verdict.wildcard ? { wildcard: verdict.wildcard } : {}),
     };
 
     if (verifierUnavailable && failMode === 'closed') {
@@ -315,6 +316,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
       ...(signedAttestation?.attestationHash ? { attestationHash: signedAttestation.attestationHash } : {}),
       ...(verdict ? { verdictId: String(verdict.verdictId), verifierPubkey: String(verdict.verifierPubkey ?? '') } : {}),
       ...(cfg.runTag ? { runId: cfg.runTag } : {}),
+      ...(verdict?.wildcard ? { wildcard: [verdict.wildcard.merchant && 'merchant', verdict.wildcard.category && 'category'].filter(Boolean).join(',') || 'none' } : {}),
     };
     const [params, opts] = buildPaymentIntentParams({
       amount: order.total, currency: order.currency, buyer, metadata, idempotencyKey: attestationHash,

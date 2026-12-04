@@ -373,6 +373,7 @@ async function oneRun(run: number, buyers: Record<string, BuyerRec>) {
     verdictId: r.id, decision: r.decision, liability: r.liability, violations: r.violations, remainingBudget: Number(r.remaining_budget),
     mandateHash: r.mandate_hash, orderHash: r.order_hash, attestationHash: r.attestation_hash,
     verdictTs: r.verdict_ts, verdictSignature: r.verdict_signature, verifierPubkey: r.verifier_pubkey,
+    ...(r.wildcard ? { wildcard: r.wildcard } : {}),
   }));
   const decisionById = new Map(verdicts.map(v => [String(v.verdictId), v.decision]));
   const enforcePIs = pis.filter(p => p.metadata.mode === 'enforce');

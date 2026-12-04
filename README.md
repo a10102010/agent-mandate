@@ -162,10 +162,15 @@ Solana Anchor program has 8 attack tests (CPI guard, replay, scope checks) but r
 The verifier checks in strict order, with early return:
 
 1. **Mandate signature** — fail → `REJECT`, liability `NONE`, never debit
+1b. **Mandate structure** — known version; v2: non-empty merchants/categories, `*` only alone — fail → `REJECT` `MANDATE_INVALID`, liability `NONE`
 2. **Attestation** — signature, agent match, hash match, cart signature, merchant key binding (`MERCHANT_KEY_MISMATCH`), replay — fail → `REJECT`, liability `AGENT_PROVIDER`
 3. **Time window** — mandate validity — fail → `REJECT`, liability `AGENT_PROVIDER`
 4. **Order integrity** — total = sum of items, currency match — fail → `REJECT`, liability `AGENT_PROVIDER`
 5. **Scope** — merchant, category, SKU, qty, item price, per-order limit, budget, order count — fail → `REJECT`, liability `AGENT_PROVIDER`
+
+### Mandate schema v2
+
+New mandates are `version: "2"`: `merchants` and `categories` are required and must not be empty. `["*"]` as the only entry means "any" and is shown on the approval page as **ANY MERCHANT** / **ANY CATEGORY**; empty lists or `"*"` mixed with other entries are rejected (`MANDATE_INVALID`). Verdicts report `wildcard: { merchant, category }`. Legacy `version: "1"` mandates (empty = any) still verify. Schema: `schema/mandate.schema.json`.
 
 ### Merchant keys
 

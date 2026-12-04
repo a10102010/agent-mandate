@@ -168,7 +168,8 @@ describe('AP2 adapter: fromAP2IntentMandate', () => {
       disputeWindowSec: 604800,
     });
 
-    assert.equal(result.mandate.version, '1');
+    assert.equal(result.mandate.version, '2');
+    assert.deepEqual(result.mandate.constraints.categories, ['*'], 'AP2 has no categories → explicit wildcard');
     assert.equal(result.mandate.agent.id, 'test-agent');
     assert.equal(result.mandate.agent.scheme, 'es256');
     assert.equal(result.mandate.constraints.currency, 'USD');

@@ -25,11 +25,14 @@ import type {
   SignedAttestation,
 } from './types.js';
 import { randomBytes } from 'node:crypto';
+import { CURRENT_MANDATE_VERSION, validateMandateStructure } from './scope.js';
 
 // ── Issue Mandate ──
 
 export interface IssueMandateInput {
   mandate: Omit<Mandate, 'version' | 'nonce'> & { nonce?: string };
+  /** Schema version, default '2'. '1' only to reproduce legacy mandates. */
+  version?: '1' | '2';
   principalKeyPair: KeyPair;
 }
 
@@ -38,9 +41,12 @@ export async function issueMandate(input: IssueMandateInput): Promise<SignedMand
 
   const mandate: Mandate = {
     ...input.mandate,
-    version: '1',
+    version: input.version ?? CURRENT_MANDATE_VERSION,
     nonce,
   };
+
+  const structureError = validateMandateStructure(mandate);
+  if (structureError) throw new Error(`Invalid mandate: ${structureError}`);
 
   const canonical = canonicalize(mandate);
   const messageBytes = new TextEncoder().encode(canonical);

@@ -108,3 +108,32 @@ describe('stats: signature breakdown', () => {
     }
   });
 });
+
+describe('schema v2 in the hosted verifier', () => {
+  it('wildcard category: APPROVE, wildcard stored, signature covers it; v1 verdict payload has no wildcard', async (t) => {
+    if (!pgAvailable) return t.skip('Postgres not available');
+    const { canonicalize, verifyEd25519, signatureFromBase58, pubkeyFromBase58 } = await import('agent-mandate-sdk');
+    const nacl = (await import('tweetnacl')).default; const bs58 = (await import('bs58')).default;
+    const kp = nacl.sign.keyPair();
+    process.env.VERIFIER_SECRET_KEY = bs58.encode(kp.secretKey);
+    const s2 = new PgStore(pool); // picks up the key
+    const merchantKp = generateEd25519KeyPair();
+    await s2.addMerchantKey(MERCHANT, merchantKp.pubkey);
+    const signedMandate = await issueMandate({
+      mandate: { mandateId: `v2-${Math.random().toString(36).slice(2)}`, principal: { scheme: 'ed25519', pubkey: principal.pubkey }, agent: { id: 'a', scheme: 'ed25519', pubkey: agent.pubkey },
+        constraints: { currency: 'EUR', maxTotal: 1000, categories: ['*'], merchants: [MERCHANT] }, validFrom: now - 60, validUntil: now + 3600,
+        policy: { liabilityModel: 'mandate-scope-v1', disputeWindowSec: 604800 } }, principalKeyPair: principal });
+    const order: Order = { orderId: `o-${Math.random()}`, merchant: MERCHANT, currency: 'EUR', items: [{ sku: 'x', category: 'garden-tools', unitPrice: 100, qty: 1 }], total: 100, createdAt: now };
+    const signedOrder = await signCart(order, merchantKp);
+    const signedAttestation = await attestOrder({ agentKeyPair: agent, agentId: 'a', modelVersion: 't', mandateHash: signedMandate.mandateHash, order, traceHash: hashCanonicalHex({ r: Math.random() }), timestamp: now });
+    const r = await s2.verifyAndRecord(signedMandate, signedOrder, signedAttestation, now);
+    assert.equal(r.result.decision, 'APPROVE');
+    assert.deepEqual(r.result.wildcard, { merchant: false, category: true });
+    const row = (await pool.query('SELECT wildcard FROM verdicts WHERE id = $1', [r.verdictId])).rows[0];
+    assert.deepEqual(row.wildcard, { merchant: false, category: true });
+    const payload = canonicalize({ attestationHash: r.result.attestationHash, decision: r.result.decision, liability: r.result.liability, mandateHash: r.result.mandateHash,
+      orderHash: r.result.orderHash, remainingBudget: r.result.remainingBudget, ts: r.verdictTs, violations: r.result.violations, wildcard: row.wildcard });
+    assert.equal(verifyEd25519(new TextEncoder().encode(payload), signatureFromBase58(r.verdictSignature!), pubkeyFromBase58(r.verifierPubkey!)), true);
+    delete process.env.VERIFIER_SECRET_KEY;
+  });
+});

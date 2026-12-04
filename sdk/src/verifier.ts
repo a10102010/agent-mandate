@@ -4,6 +4,7 @@
  *
  * Verification order:
  * 1. Mandate signature
+ * 1b. Mandate structure (v2: non-empty merchants/categories, '*' only alone) → MANDATE_INVALID, NONE
  * 2. Attestation (signature, agent match, hash match, merchant cart signature, replay)
  * 3. Time window
  * 4. Order integrity (sum, currency)
@@ -29,6 +30,7 @@ import type {
   Decision,
   Liability,
 } from './types.js';
+import { isWildcard, listAllows, validateMandateStructure } from './scope.js';
 
 export interface VerifyOrderInput {
   signedMandate: SignedMandate;
@@ -52,6 +54,16 @@ export interface VerifyOrderInput {
  * For es256, use verifyOrderAsync.
  */
 export function verifyOrder(input: VerifyOrderInput): VerifyResult {
+  const result = verifyOrderInner(input);
+  const m = input.signedMandate.mandate;
+  // v2: report wildcard allowlists in the (signed) verdict, unless the mandate itself was rejected
+  if (m.version === '2' && !result.violations.some((v) => v.code === 'MANDATE_SIG_INVALID' || v.code === 'MANDATE_INVALID')) {
+    result.wildcard = { merchant: isWildcard(m.constraints.merchants), category: isWildcard(m.constraints.categories) };
+  }
+  return result;
+}
+
+function verifyOrderInner(input: VerifyOrderInput): VerifyResult {
   const { signedMandate, order, signedAttestation, state, nonceRegistry, now } = input;
   const violations: Violation[] = [];
   const mandate = signedMandate.mandate;
@@ -84,6 +96,16 @@ export function verifyOrder(input: VerifyOrderInput): VerifyResult {
 
     if (!valid) {
       violations.push({ code: 'MANDATE_SIG_INVALID', detail: 'Mandate signature verification failed' });
+      return makeResult('REJECT', 'NONE', violations, mandateHash, orderHash, attestationHash, mandate.constraints.maxTotal - state.spent);
+    }
+  }
+
+  // ── 1b. Mandate structure (schema version) ──
+  // Signed by the principal but malformed (e.g. v2 with an empty allowlist): never debit.
+  {
+    const structureError = validateMandateStructure(mandate);
+    if (structureError) {
+      violations.push({ code: 'MANDATE_INVALID', detail: structureError });
       return makeResult('REJECT', 'NONE', violations, mandateHash, orderHash, attestationHash, mandate.constraints.maxTotal - state.spent);
     }
   }
@@ -193,8 +215,8 @@ export function verifyOrder(input: VerifyOrderInput): VerifyResult {
   const c = mandate.constraints;
 
   // Merchant allowlist
-  if (c.merchants && c.merchants.length > 0) {
-    if (!c.merchants.includes(order.merchant)) {
+  {
+    if (!listAllows(mandate.version, c.merchants, order.merchant)) {
       violations.push({
         code: 'MERCHANT_NOT_ALLOWED',
         detail: `Merchant "${order.merchant}" not in allowlist`,
@@ -205,8 +227,8 @@ export function verifyOrder(input: VerifyOrderInput): VerifyResult {
   // Per-item checks
   for (const item of order.items) {
     // Category allowlist
-    if (c.categories && c.categories.length > 0) {
-      if (!c.categories.includes(item.category)) {
+    {
+      if (!listAllows(mandate.version, c.categories, item.category)) {
         violations.push({
           code: 'CATEGORY_NOT_ALLOWED',
           detail: `Category "${item.category}" not in allowlist`,
@@ -215,8 +237,9 @@ export function verifyOrder(input: VerifyOrderInput): VerifyResult {
     }
 
     // SKU allowlist
-    if (c.skus && c.skus.length > 0) {
-      if (!c.skus.includes(item.sku)) {
+    {
+      // skus keep the optional semantics in both versions (absent = unrestricted)
+      if (!listAllows('1', c.skus, item.sku)) {
         violations.push({
           code: 'SKU_NOT_ALLOWED',
           detail: `SKU "${item.sku}" not in allowlist`,

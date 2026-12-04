@@ -41,6 +41,9 @@ ALTER TABLE verdicts ADD COLUMN IF NOT EXISTS verdict_ts TEXT;
 -- Verdicts produced by test runs against a live deployment (excluded from public counts)
 ALTER TABLE verdicts ADD COLUMN IF NOT EXISTS test BOOLEAN NOT NULL DEFAULT false;
 
+-- Schema v2: which allowlists were the wildcard "*" (part of the signed verdict); NULL for v1
+ALTER TABLE verdicts ADD COLUMN IF NOT EXISTS wildcard JSONB;
+
 -- Append-only budget ledger. ledger.spent is a running counter kept in the same
 -- transaction; ledger_entries is the audit trail (never updated, never deleted).
 -- RESERVE: +amount on APPROVE. RELEASE_*: -amount when the payment did not happen
