@@ -195,7 +195,7 @@ ${S.evidenceFiles.map((f: any) => tr([link(GH + f.file, f.file), esc(f.date), `<
 <table>
 ${tr(['People', 'Kurt Traxl, Michael Brinkmann'])}
 ${tr(['Operator', `NORTH7 GmbH, Betriebsstraße 12, 4213 Unterweitersdorf, Austria (${link('/impressum_en.html', 'legal notice')})`])}
-${tr(['License', 'MIT according to the LICENSE file in the repository (copyright line: NORTH7 Paradox Software LTD, Ireland). The overview page names Apache 2.0 for core and browser tool — this conflict is open and will be resolved before the page is sent out.'])}
+${tr(['License', 'MIT (LICENSE file in the repository; copyright line: NORTH7 Paradox Software LTD, Ireland)'])}
 ${tr(['Repository', link('https://github.com/a10102010/agent-mandate', 'github.com/a10102010/agent-mandate')])}
 ${tr(['Contact', '<a href="mailto:terminal@north7.ai">terminal@north7.ai</a>'])}
 </table>
