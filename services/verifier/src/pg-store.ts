@@ -24,6 +24,9 @@ export interface VerifyAndRecordResult {
   verifierPubkey?: string;
   /** ISO timestamp that is part of the signed verdict payload */
   verdictTs?: string;
+  /** Phase timings in ms (not signed): connect, lockRead (BEGIN + ledger upsert + SELECT FOR UPDATE incl. lock wait),
+   *  read (nonce + merchant keys), verify (verifyOrder: all signature checks), sign (verdict signature), write (inserts/updates + COMMIT) */
+  timings?: { connect: number; lockRead: number; read: number; verify: number; sign: number; write: number; total: number };
 }
 
 export type ReleaseKind = 'RELEASE_PAYMENT_FAILED' | 'RELEASE_REFUND';
@@ -76,15 +79,17 @@ export class PgStore {
     result: VerifyResult,
     traceHash: string,
     agentPubkey: string,
-  ): Promise<{ verdictId: number; verdictSignature?: string; verdictTs: string }> {
+  ): Promise<{ verdictId: number; verdictSignature?: string; verdictTs: string; signMs: number }> {
     const ts = new Date().toISOString();
+    const t0 = performance.now();
     const verdictSig = this.verifierKp ? signVerdict(result, ts, this.verifierKp) : null;
+    const signMs = performance.now() - t0;
     const res = await q.query(INSERT_VERDICT, [
       result.mandateHash, result.orderHash, result.attestationHash, traceHash, result.decision, result.liability,
       JSON.stringify(result.violations), result.remainingBudget, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null, ts,
       result.wildcard ? JSON.stringify(result.wildcard) : null,
     ]);
-    return { verdictId: res.rows[0].id, verdictSignature: verdictSig ?? undefined, verdictTs: ts };
+    return { verdictId: res.rows[0].id, verdictSignature: verdictSig ?? undefined, verdictTs: ts, signMs };
   }
 
   constructor(pool: Pool) {
@@ -107,7 +112,9 @@ export class PgStore {
     const traceHash = signedAttestation.attestation.traceHash;
     const principalPubkey = signedMandate.mandate.principal.pubkey;
 
+    const tStart = performance.now();
     const client: PoolClient = await this.pool.connect();
+    const tConnected = performance.now();
     try {
       await client.query('BEGIN');
       await client.query(
@@ -115,6 +122,7 @@ export class PgStore {
         [mandateId, principalPubkey],
       );
       const ledgerRes = await client.query('SELECT spent, orders, revoked_at FROM ledger WHERE mandate_id = $1 FOR UPDATE', [mandateId]);
+      const tLocked = performance.now();
 
       // Check revocation
       if (ledgerRes.rows[0].revoked_at) {
@@ -134,7 +142,9 @@ export class PgStore {
       if (nonceRes.rowCount! > 0) nonceRegistry.load([attestationHash]);
 
       const merchantKeys = await this.activeMerchantKeys(client, signedOrder.merchant);
+      const tRead = performance.now();
       const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys });
+      const tVerified = performance.now();
 
       const v = await this.insertVerdict(client, result, traceHash, agentPubkey);
 
@@ -148,7 +158,14 @@ export class PgStore {
       }
 
       await client.query('COMMIT');
-      return { ...v, result, verifierPubkey: this.verifierKp?.pubkey };
+      const tEnd = performance.now();
+      const r1 = (x: number) => Math.round(x * 100) / 100;
+      const timings = {
+        connect: r1(tConnected - tStart), lockRead: r1(tLocked - tConnected), read: r1(tRead - tLocked), verify: r1(tVerified - tRead),
+        sign: r1(v.signMs), write: r1(tEnd - tVerified - v.signMs), total: r1(tEnd - tStart),
+      };
+      const { signMs, ...vv } = v; void signMs;
+      return { ...vv, result, verifierPubkey: this.verifierKp?.pubkey, timings };
     } catch (err) {
       await client.query('ROLLBACK');
       const pgErr = err as { code?: string; constraint?: string };

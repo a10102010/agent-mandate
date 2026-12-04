@@ -52,6 +52,12 @@ export async function attest(m: SignedMandate, order: SignedOrder, agent: KeyPai
   });
 }
 
+/** Sign an arbitrary mandate object (bypasses issueMandate validation) — for negative tests only. */
+export function signRawMandate(mandate: Record<string, unknown>, principal: KeyPair): SignedMandate {
+  const sig = signEd25519(new TextEncoder().encode(canonicalize(mandate)), principal.secretKey);
+  return { mandate: mandate as any, signature: signatureToBase58(sig), mandateHash: hashCanonicalHex(mandate) };
+}
+
 export function checkoutHeaders(m: SignedMandate, a: SignedAttestation): Record<string, string> {
   return {
     'content-type': 'application/json',

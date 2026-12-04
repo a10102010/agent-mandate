@@ -20,7 +20,7 @@ import nacl from 'tweetnacl';
 import bs58 from 'bs58';
 import { createTestStripe, assertTestKey, assertNotLive, STRIPE_API_VERSION } from '../shop/src/stripe-guard.js';
 import { buildPaymentIntentParams } from '../shop/src/stripe-app.js';
-import { makeMandate, attest, checkoutHeaders, revocationBody, generateEd25519KeyPair } from '../shop/src/agent-helpers.js';
+import { makeMandate, attest, checkoutHeaders, revocationBody, generateEd25519KeyPair, signRawMandate } from '../shop/src/agent-helpers.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -43,6 +43,7 @@ const STRIPE_KEY = assertTestKey(fileEnv.STRIPE_SECRET_KEY); // sk_test_ or abor
 const stripe = createTestStripe(STRIPE_KEY);
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://mandate:mandate@127.0.0.1:54329/mandate';
 const RUNS = Number(process.argv[process.argv.indexOf('--runs') + 1] || 1) || 1;
+const TAG = process.argv.includes('--tag') ? process.argv[process.argv.indexOf('--tag') + 1] : '';
 const PORTS = { verifier: 3210, shopA: 3301, shopB: 3302 };
 const VURL = `http://127.0.0.1:${PORTS.verifier}`;
 const AURL = `http://127.0.0.1:${PORTS.shopA}`;
@@ -163,6 +164,7 @@ interface OrderRec {
   run: number; step: string; mode: string; orderId: string; amount: number; httpStatus: number;
   decision?: string; violations?: string[]; verdictId?: number; paymentIntentId?: string; paymentStatus?: string;
   verifierMs?: number | null; totalMs?: number; clientMs: number;
+  verifierTimings?: Record<string, number>; networkMs?: number; wildcard?: { merchant: boolean; category: boolean };
 }
 let ORDERS: OrderRec[] = [];
 async function checkout(run: number, step: string, url: string, m: any, order: any, buyer = 'default', att?: any) {
@@ -175,6 +177,8 @@ async function checkout(run: number, step: string, url: string, m: any, order: a
     decision: body.decision, violations: body.violations?.map((v: any) => v.code), verdictId: body.verdictId,
     paymentIntentId: body.payment?.paymentIntentId, paymentStatus: body.payment?.status,
     verifierMs: body.timings?.verifierMs ?? null, totalMs: body.timings?.totalMs, clientMs: performance.now() - t,
+    verifierTimings: body.timings?.verifierTimings, wildcard: body.wildcard,
+    networkMs: body.timings?.verifierTimings && body.timings?.verifierMs != null ? body.timings.verifierMs - body.timings.verifierTimings.handler : undefined,
   };
   ORDERS.push(rec);
   log(`  [${step}] ${order.total}c → HTTP ${r.status} ${body.decision ?? body.error ?? ''} ${rec.violations?.join(',') ?? ''} verdict=${rec.verdictId ?? '-'} pi=${rec.paymentIntentId ?? '-'} ${rec.paymentStatus ?? ''}`);
@@ -222,6 +226,7 @@ async function oneRun(run: number, buyers: Record<string, BuyerRec>) {
   const runTag = `ff-${new Date().toISOString().slice(0, 10)}-r${run}-${randomBytes(3).toString('hex')}`;
   const since = now();
   const mandateIds: string[] = [];
+  const extraMandates: any[] = [];
   const mk = async (suffix: string, extra: Record<string, unknown> = {}) => {
     const id = `${runTag}-${suffix}`; mandateIds.push(id);
     return makeMandate({ mandateId: id, principal, agent, ...extra } as any);
@@ -288,6 +293,37 @@ async function oneRun(run: number, buyers: Record<string, BuyerRec>) {
   const H = await checkout(run, 'H', AURL, m2, oH);
   check(run, 'H', 'REJECT MANDATE_EXPIRED', true, H.status === 402 && !!H.body.violations?.some((v: any) => v.code === 'MANDATE_EXPIRED'));
   await noPI('H', oH.orderId);
+  // V: schema v2
+  let sdkRejected = false;
+  try { await mk('v2-empty-sdk', { categories: [] }); } catch { sdkRejected = true; mandateIds.pop(); }
+  check(run, 'V1', 'SDK refuses a v2 mandate with an empty category list', true, sdkRejected);
+  const rawBase = (suffix: string, categories: string[]) => {
+    const id = `${runTag}-${suffix}`; mandateIds.push(id);
+    const t = now();
+    return signRawMandate({ version: '2', mandateId: id, nonce: randomBytes(16).toString('hex'),
+      principal: { scheme: 'ed25519', pubkey: principal.pubkey }, agent: { id: 'agent-1', scheme: 'ed25519', pubkey: agent.pubkey },
+      constraints: { currency: 'EUR', maxTotal: 1000, maxPerOrder: 500, categories, merchants: ['north7.ai'] },
+      validFrom: t - 60, validUntil: t + 3600, policy: { liabilityModel: 'mandate-scope-v1', disputeWindowSec: 604800 } }, principal);
+  };
+  const mEmpty = rawBase('v2-empty-signed', []);
+  extraMandates.push(mEmpty);
+  const oV2 = await cart(AURL, [{ sku: 'credits-100', qty: 1 }]);
+  const V2 = await checkout(run, 'V2', AURL, mEmpty, oV2);
+  check(run, 'V2', 'signed v2 mandate with empty list (SDK bypassed) → REJECT MANDATE_INVALID, liability NONE', [402, 'MANDATE_INVALID', 'NONE'], [V2.status, V2.body.violations?.[0]?.code, V2.body.liability]);
+  await noPI('V2', oV2.orderId);
+  const mMixed = rawBase('v2-mixed', ['*', 'api_credits']);
+  extraMandates.push(mMixed);
+  const oV4 = await cart(AURL, [{ sku: 'credits-100', qty: 1 }]);
+  const V4 = await checkout(run, 'V4', AURL, mMixed, oV4);
+  check(run, 'V4', '"*" mixed with an entry → REJECT MANDATE_INVALID', [402, 'MANDATE_INVALID'], [V4.status, V4.body.violations?.[0]?.code]);
+  await noPI('V4', oV4.orderId);
+  const mWild = await mk('v2-wildcard', { categories: ['*'] });
+  const oV3 = await cart(AURL, [{ sku: 'usb-key', qty: 1 }]); // category hardware
+  const V3 = await checkout(run, 'V3', AURL, mWild, oV3);
+  check(run, 'V3', '"*" categories → hardware order APPROVE, PaymentIntent succeeded', ['APPROVE', 'succeeded'], [V3.body.decision, V3.body.payment?.status]);
+  check(run, 'V3', 'verdict reports wildcard', { merchant: false, category: true }, V3.body.wildcard ?? null);
+  const piV3: any = V3.body.payment?.paymentIntentId ? await stripe.paymentIntents.retrieve(V3.body.payment.paymentIntentId) : null;
+  check(run, 'V3', 'PaymentIntent metadata.wildcard', 'category', piV3?.metadata?.wildcard ?? null);
   // I
   const m3 = await mk('m3-decline');
   const oI = await cart(AURL, [{ sku: 'credits-100', qty: 3 }]);
@@ -368,7 +404,7 @@ async function oneRun(run: number, buyers: Record<string, BuyerRec>) {
   const pis = await stripePIs(buyers, since, runTag);
   const vr = await pool.query(
     `SELECT v.* FROM verdicts v WHERE v.mandate_hash = ANY($1) ORDER BY v.id`,
-    [[m1, m2, m3, m4, m5, m6].map(m => m.mandateHash)]);
+    [[m1, m2, m3, m4, m5, m6, mWild, ...extraMandates].map(m => m.mandateHash)]);
   const verdicts = vr.rows.map(r => ({
     verdictId: r.id, decision: r.decision, liability: r.liability, violations: r.violations, remainingBudget: Number(r.remaining_budget),
     mandateHash: r.mandate_hash, orderHash: r.order_hash, attestationHash: r.attestation_hash,
@@ -387,7 +423,7 @@ async function oneRun(run: number, buyers: Record<string, BuyerRec>) {
 
   return {
     run, runTag, startedAt: new Date(since * 1000).toISOString(),
-    mandates: [m1, m2, m3, m4, m5, m6].map(m => ({ mandateId: m.mandate.mandateId, mandateHash: m.mandateHash, signature: m.signature, mandate: m.mandate })),
+    mandates: [m1, m2, m3, m4, m5, m6, mWild, ...extraMandates].map(m => ({ mandateId: m.mandate.mandateId, mandateHash: m.mandateHash, signature: m.signature, mandate: m.mandate })),
     revokeToFirstRejectMs: revokeToRejectMs,
     verdicts,
     paymentIntents: pis.map(p => ({ id: p.id, amount: p.amount, currency: p.currency, status: p.status, livemode: p.livemode, metadata: p.metadata })),
@@ -437,7 +473,7 @@ async function writeDisputeEvidence(runTag: string, m: any, order: any, K: any, 
 
 // ── Stats + reports ──
 function pct(xs: number[], p: number) { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)]; }
-function stats(xs: number[]) { const r = (v: number | null) => v === null ? null : Math.round(v * 10) / 10; return { n: xs.length, p50: r(pct(xs, 50)), p95: r(pct(xs, 95)), max: r(xs.length ? Math.max(...xs) : null) }; }
+function stats(xs: number[]) { const r = (v: number | null) => v === null ? null : Math.round(v * 10) / 10; return { n: xs.length, p50: r(pct(xs, 50)), p95: r(pct(xs, 95)), p99: r(pct(xs, 99)), max: r(xs.length ? Math.max(...xs) : null) }; }
 
 async function main() {
   log(`Stripe API version ${STRIPE_API_VERSION}; key prefix ${STRIPE_KEY.slice(0, 8)}…`);
@@ -473,6 +509,8 @@ async function main() {
       verifierLatencyMs: stats(enforceOrders.map(o => o.verifierMs!)),
       totalLatencyToPaymentIntentMs: stats(paidEnforce.map(o => o.totalMs!)),
       revokeToFirstRejectMs: runs.map(r => Math.round(r.revokeToFirstRejectMs * 10) / 10),
+      verifierBreakdownMs: Object.fromEntries(['connect', 'lockRead', 'read', 'verify', 'sign', 'write', 'total', 'handler'].map(k => [k, stats(ORDERS.filter(o => o.verifierTimings && o.verifierTimings[k] != null).map(o => o.verifierTimings![k]))])
+        .concat([['network', stats(ORDERS.filter(o => o.networkMs != null).map(o => o.networkMs!))]])),
       verdicts: runs.reduce((s, r) => s + r.counts.verdicts, 0),
       paymentIntents: runs.reduce((s, r) => s + r.counts.paymentIntents, 0),
       enforcePaymentIntents: runs.reduce((s, r) => s + r.counts.enforcePaymentIntents, 0),
@@ -481,9 +519,10 @@ async function main() {
     },
     runs,
   };
-  const jsonPath = join(ROOT, 'docs', `live-test-stripe-sandbox-${date}.json`);
+  const base = `live-test-stripe-sandbox-${date}${TAG ? '-' + TAG : ''}`;
+  const jsonPath = join(ROOT, 'docs', `${base}.json`);
   writeFileSync(jsonPath, JSON.stringify(evidence, null, 2));
-  writeFileSync(join(ROOT, 'docs', `live-test-stripe-sandbox-${date}.md`), renderMd(evidence));
+  writeFileSync(join(ROOT, 'docs', `${base}.md`), renderMd(evidence));
   log(`evidence: ${jsonPath}`);
   log(`checks ${evidence.metrics.checksPassed}/${evidence.metrics.checksTotal}, deviations ${evidence.metrics.deviations}`);
   await pool.end();
@@ -511,6 +550,10 @@ function renderMd(e: any): string {
   lines.push('| Metric | n | p50 ms | p95 ms | max ms |', '|---|---|---|---|---|');
   lines.push(`| Verifier latency (shop → verifier → shop) | ${m.verifierLatencyMs.n} | ${m.verifierLatencyMs.p50} | ${m.verifierLatencyMs.p95} | ${m.verifierLatencyMs.max} |`);
   lines.push(`| Total until PaymentIntent returned | ${m.totalLatencyToPaymentIntentMs.n} | ${m.totalLatencyToPaymentIntentMs.p50} | ${m.totalLatencyToPaymentIntentMs.p95} | ${m.totalLatencyToPaymentIntentMs.max} |`);
+  if (m.verifierBreakdownMs) {
+    lines.push('', 'Verifier time by phase (inside the verifier; network = shop-measured round trip − verifier handler time):', '', '| Phase | n | p50 ms | p95 ms | p99 ms | max ms |', '|---|---|---|---|---|---|');
+    for (const [k, v] of Object.entries<any>(m.verifierBreakdownMs)) lines.push(`| ${k} | ${v.n} | ${v.p50} | ${v.p95} | ${v.p99} | ${v.max} |`);
+  }
   lines.push('', `- Revoke response → first rejected order: ${m.revokeToFirstRejectMs.join(' ms, ')} ms`);
   lines.push(`- Verdicts: ${m.verdicts}; PaymentIntents: ${m.paymentIntents} (enforce mode: ${m.enforcePaymentIntents}); PaymentIntents without APPROVE in enforce mode: **${m.deviations}**`);
   lines.push(`- Shadow mode: ${e.runs.map((r: any) => `${r.shadow.wouldHaveBeenRejected}/${r.shadow.orders}`).join(', ')} payments would have been rejected`);

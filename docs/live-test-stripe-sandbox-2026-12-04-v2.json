@@ -1,0 +1,2811 @@
+{
+  "disclaimer": "Stripe test mode, test cards, no real money; verifier runs at the merchant, not at the issuer.",
+  "generatedAt": "2026-12-04T18:53:29.010Z",
+  "stripe": {
+    "apiVersion": "2026-11-18.endive",
+    "accountId": "acct_1Uevm88AiX7LMGy5",
+    "livemode": false,
+    "cli": "stripe version 1.55.20",
+    "node": "stripe@23.2.0"
+  },
+  "verifier": {
+    "pubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+    "failMode": "closed (enforce runs)",
+    "requireDb": true,
+    "merchantRegistry": {
+      "north7.ai": "AbzCvCsUBRd2DG9DGCn7zW5Gg8YxLbeA65YxJxEvZn29",
+      "gadgets.example": "61HNUJcXMeMxjRBmAvwnmnym7KLLMF4PV7aBNBapjYjr"
+    }
+  },
+  "participants": {
+    "principalPubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw",
+    "agentPubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+  },
+  "setup": {
+    "buyers": {
+      "default": {
+        "customer": "cus_VkWKQk31pGYFee",
+        "setupIntent": "seti_1Uj1Hh8AiX7LMGy5rYZ43KV6",
+        "status": "succeeded",
+        "testCard": "pm_card_visa"
+      },
+      "declined": {
+        "customer": "cus_VkWKNdtjaZxEjV",
+        "setupIntent": "seti_1Uj1Hi8AiX7LMGy5FmjGqwTq",
+        "status": "succeeded",
+        "testCard": "pm_card_chargeCustomerFail"
+      },
+      "dispute": {
+        "customer": "cus_VkWKFsDmdalU5m",
+        "setupIntent": "seti_1Uj1Hj8AiX7LMGy572Xf8hDo",
+        "status": "succeeded",
+        "testCard": "pm_card_createDispute"
+      }
+    },
+    "notes": [
+      "reused test customers from ~/.fivefield/stripe-test-buyers.json"
+    ],
+    "oneTimeApproval": "Card saved once per test customer via SetupIntent (usage=off_session). In production the issuer SCA happens at this step."
+  },
+  "metrics": {
+    "verifierLatencyMs": {
+      "n": 17,
+      "p50": 28.8,
+      "p95": 113.9,
+      "p99": 113.9,
+      "max": 113.9
+    },
+    "totalLatencyToPaymentIntentMs": {
+      "n": 6,
+      "p50": 835.1,
+      "p95": 1653.8,
+      "p99": 1653.8,
+      "max": 1653.8
+    },
+    "revokeToFirstRejectMs": [
+      9.7
+    ],
+    "verifierBreakdownMs": {
+      "connect": {
+        "n": 20,
+        "p50": 0.1,
+        "p95": 6.4,
+        "p99": 7.9,
+        "max": 7.9
+      },
+      "lockRead": {
+        "n": 20,
+        "p50": 1.2,
+        "p95": 52.4,
+        "p99": 75.4,
+        "max": 75.4
+      },
+      "read": {
+        "n": 20,
+        "p50": 0.8,
+        "p95": 1.4,
+        "p99": 2,
+        "max": 2
+      },
+      "verify": {
+        "n": 20,
+        "p50": 14.2,
+        "p95": 29.1,
+        "p99": 29.8,
+        "max": 29.8
+      },
+      "sign": {
+        "n": 20,
+        "p50": 2.6,
+        "p95": 4.9,
+        "p99": 5.5,
+        "max": 5.5
+      },
+      "write": {
+        "n": 20,
+        "p50": 3.8,
+        "p95": 6.6,
+        "p99": 7.4,
+        "max": 7.4
+      },
+      "total": {
+        "n": 20,
+        "p50": 25.8,
+        "p95": 79.8,
+        "p99": 97.4,
+        "max": 97.4
+      },
+      "handler": {
+        "n": 20,
+        "p50": 25.9,
+        "p95": 79.9,
+        "p99": 97.4,
+        "max": 97.4
+      },
+      "network": {
+        "n": 20,
+        "p50": 3.4,
+        "p95": 18.7,
+        "p99": 21.6,
+        "max": 21.6
+      }
+    },
+    "verdicts": 21,
+    "paymentIntents": 20,
+    "enforcePaymentIntents": 6,
+    "deviations": 0,
+    "checksPassed": 45,
+    "checksTotal": 45
+  },
+  "runs": [
+    {
+      "run": 1,
+      "runTag": "ff-2026-12-04-r1-d067f5",
+      "startedAt": "2026-12-04T18:52:50.000Z",
+      "mandates": [
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-m1",
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "signature": "rDV5TwSh5vZNaqrt2R1f7tBrXYxu6dJUgYBMu4DnGfmtz5pGEnbctTV7btEFfvZeMHXp4ymkW2hSfNrfr3MGxhh",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-m1",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410311,
+            "validUntil": 1797015171,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "c4a4e85c1589b60f9add3b81d318da22"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-m2-expired",
+          "mandateHash": "b3b4c2e5a43f301d6b270690baef60172553f850dcbb98404d035da586a79283",
+          "signature": "D9D3gSFC7BH8A1pfS2K7gaA9HheqW2puNBpfashgH16cctZ8UHLMPjYyqzMVRYDH2HKYJmBwfn5SkqHtYVLNpn9",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-m2-expired",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796403180,
+            "validUntil": 1796406780,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "37d8a3f70dd9fe8e160a152245f6b1de"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-m3-decline",
+          "mandateHash": "57b39f5c29bc2036e907a55eb33ef5ec4df0529acb80ec26f1d22c3b54447311",
+          "signature": "4BkC73f6BLXS1XDgfkCwstFQKg7Vswexxbhj4caszAhReM6x2jNMki5rQ7mW8y9NK31CFdiUzFL3g2PzrEL45f28",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-m3-decline",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410324,
+            "validUntil": 1797015184,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "f71d02f94eaaa442f7700474fbcd3292"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-m4-dispute",
+          "mandateHash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+          "signature": "2SSf5784FwwVoDahh5vHTaLKEGfqkBdSYF8BDSFYyBK8SsbW4tV2RG7T5weJZti8kt6XuKbeAeqaBLLh5j6zu7NU",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-m4-dispute",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410328,
+            "validUntil": 1797015188,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "3ae76503168f70c0a658845a9c627f32"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-m5-shadow",
+          "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+          "signature": "4gQ8XU7q2CR3KcAPy511H3qdcPxhuC1qLyGG4K6s2rRhaGh1D2wp9G8Y8g8q1mSfGZgj9x43C8CzkHbat9J24r3F",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-m5-shadow",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410334,
+            "validUntil": 1797015194,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "b5b77003a76daae767aa067314d67600"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-m6-baseline",
+          "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+          "signature": "veHvaoS4q5xt1M4E6d5C1JCo5yoYGKF22gB4hbKqoxYBhJkGdMskYz827sYfgPFavCNFUK1byr1FN4aZcqBmv6x",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-m6-baseline",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410339,
+            "validUntil": 1797015199,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "b7201032d31bcee97d81f73e767e8c41"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-v2-wildcard",
+          "mandateHash": "dc51141b515027d0bc0a0809c128800edc4f60beba0a2796bb5974b16cf31321",
+          "signature": "2TyFtfSqmFxrsH4EJHctZadzFprbf8RQhchxaP97JqmQ5t9Aqycy9mnv1ajzxewR5VyioXPmstsmM1nYpfqzmZPR",
+          "mandate": {
+            "mandateId": "ff-2026-12-04-r1-d067f5-v2-wildcard",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "*"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410323,
+            "validUntil": 1797015183,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            },
+            "version": "2",
+            "nonce": "a9f7c80e6f0a75336a2a7e5102e6fc61"
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-v2-empty-signed",
+          "mandateHash": "179ab3c65925177dd7bdb2288749689fd3f3ec0985546c66a8fb2c5779e95583",
+          "signature": "5qUarFZxEfaxMcWWLCsHBufbf46MrZuTGRd9HG4mj9RCNvmLjgJsH47PDei3zYkTNNoSA91Exh9Fpff2kiDMWDs4",
+          "mandate": {
+            "version": "2",
+            "mandateId": "ff-2026-12-04-r1-d067f5-v2-empty-signed",
+            "nonce": "e6ddb5883dcbbcf5aad1bcd50b3e8a16",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410321,
+            "validUntil": 1796413981,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            }
+          }
+        },
+        {
+          "mandateId": "ff-2026-12-04-r1-d067f5-v2-mixed",
+          "mandateHash": "0cb5df3fbf3310d1da576b3c5d797fd2a7d75ab47f914b5f47b999380dccc152",
+          "signature": "5hj1FqST3BNKzJcAzFE6rQig4gBWWAaRnGJ91xF3y1RYG2qwtSr6EWiFAFEz6sucKUEPQXhkHS7RdgnGNKWTPzbf",
+          "mandate": {
+            "version": "2",
+            "mandateId": "ff-2026-12-04-r1-d067f5-v2-mixed",
+            "nonce": "8e7636f86a756381986acc5611ab32a4",
+            "principal": {
+              "scheme": "ed25519",
+              "pubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw"
+            },
+            "agent": {
+              "id": "agent-1",
+              "scheme": "ed25519",
+              "pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd"
+            },
+            "constraints": {
+              "currency": "EUR",
+              "maxTotal": 1000,
+              "maxPerOrder": 500,
+              "categories": [
+                "*",
+                "api_credits"
+              ],
+              "merchants": [
+                "north7.ai"
+              ]
+            },
+            "validFrom": 1796410322,
+            "validUntil": 1796413982,
+            "policy": {
+              "liabilityModel": "mandate-scope-v1",
+              "disputeWindowSec": 604800
+            }
+          }
+        }
+      ],
+      "revokeToFirstRejectMs": 9.705676999999923,
+      "verdicts": [
+        {
+          "verdictId": 809,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 700,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "972166d13f0ef182630eca5c1adf16d1aa89b1c9302037a2772d4e8578614637",
+          "attestationHash": "b484449cc9bffe10d000bef543620b19014f331722b42640b15f54afcf8d2f9e",
+          "verdictTs": "2026-12-04T18:52:51.347Z",
+          "verdictSignature": "3mppgoUnVtJMUy1yoSSAgLHQ9xYfKLbCb4hJ3aZGUUNk9WpFoPQKH6iLZNGyRnAzg5ZsDamau5hRjpinWwAbH5hg",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 810,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "ORDER_LIMIT_EXCEEDED",
+              "detail": "Order total 800 exceeds per-order limit 500"
+            },
+            {
+              "code": "BUDGET_EXCEEDED",
+              "detail": "Spent 300 + order 800 = 1100 exceeds budget 1000"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "7046d61f753c0b89f0a0ddaabb2f813d5088d7fa7b6e8a372c9009217df1a1ee",
+          "attestationHash": "a6545c23f264829e709f3300e2e0d9c3811fc95505840b422943591938b4a3e1",
+          "verdictTs": "2026-12-04T18:52:52.510Z",
+          "verdictSignature": "QZeHGKMaD1E6pMUZx5GY7bLcfwdVjMwAbnP6T8sTtuKoZ1brwvZ4chBNcC4uXdAQWJcX4297hzywBFu2BMs1tKa",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 811,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "CATEGORY_NOT_ALLOWED",
+              "detail": "Category \"hardware\" not in allowlist"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "8be157b3f0a3670fe49dac843d37a4f7f2dff12e48163f909735f2acc2ba89d9",
+          "attestationHash": "ddade68d016f665e0ba14dd63c110c3673eccdf5f4fc9a59f62c3e278f8b1660",
+          "verdictTs": "2026-12-04T18:52:52.550Z",
+          "verdictSignature": "hys93Xj1U1GdYwqkBWarBed91avN5kQwVhZGYpJKAUvpCavTCBWGPs3g1phD75LMSYwTJTpztAS99smTbSgzVMR",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 812,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "MERCHANT_NOT_ALLOWED",
+              "detail": "Merchant \"gadgets.example\" not in allowlist"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "87f0da6294105e1fa76a8a52292d8e37ab985e7814c80bbe0595b11a5f3cca4e",
+          "attestationHash": "92bd09d89a0992fcef6ca81421695c9fb7c9aded615c3143a6c1f44744aea49d",
+          "verdictTs": "2026-12-04T18:52:52.622Z",
+          "verdictSignature": "BszF1XPLdzhvX6tu1nkQK3nAvxwJLy4nvEQcSGQV7fTBdJXGDGsLFU3GsbKABkESkLYDB2hcGdWHKPJ2MdRkLmk",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 813,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "ATTESTATION_REPLAYED",
+              "detail": "This attestation has already been processed"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "972166d13f0ef182630eca5c1adf16d1aa89b1c9302037a2772d4e8578614637",
+          "attestationHash": "b484449cc9bffe10d000bef543620b19014f331722b42640b15f54afcf8d2f9e",
+          "verdictTs": "2026-12-04T18:52:55.373Z",
+          "verdictSignature": "23hVbjio6EV4LAZifSFx1TH598KWBA3ohmnkD2u6oYXn6gUHjK6m4rmToPThERMd3x9NYV91iPYu1YfPieg9PXHW",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 814,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 400,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "b7ab57966d291a130048787843748a931469ca4e15dad236c7ac8dbc6260fd45",
+          "attestationHash": "0b5e3750fd39124d0291275ac8d733c762f5624dcb5afd37bbb6e1ce4ceb9cde",
+          "verdictTs": "2026-12-04T18:52:56.970Z",
+          "verdictSignature": "4smv2bBnjm18XYnoWa4zifaNWP4NHt6JQnVJdiEAxnEq52AxgtJ9i6sKsmoXFLYFyqjYXgVjGYkAZRLzegQqA4W2",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 815,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 100,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "e0731f40f2787d08e0a31832062c6718f20bd4464baff06f4061e8b3fc605294",
+          "attestationHash": "6094c157e514c4f06070e21389e97f2cf18563ecbdeb5a6397c8a17c3cb23884",
+          "verdictTs": "2026-12-04T18:52:56.996Z",
+          "verdictSignature": "2Mq1dyNfvnfT9msVYULwSJJVEGAncEjq8n63q6vSUp86JBMJ9gHynxmKqwoEVa3r7xMLqzoRGF7ai3p4T2LQLbyB",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 816,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "BUDGET_EXCEEDED",
+              "detail": "Spent 900 + order 300 = 1200 exceeds budget 1000"
+            }
+          ],
+          "remainingBudget": 100,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "e64b4c46f4eb33cb9b3224fb3013a434cdd678bf0fa2df455069d7f2c5cbbcff",
+          "attestationHash": "1f0e1dbc80fe7e46b80b6d59cf9a7edb100a7b42b5d822c843b869037f620289",
+          "verdictTs": "2026-12-04T18:52:57.020Z",
+          "verdictSignature": "oJFtLHVw7J8xpL2ApxTtbshUuveydpcjYuSoPSyQHoXf8L3WcW56GN4QLaU6rrcWDkPtEb3QGk3mnm4YUrNJC3n",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 817,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "BUDGET_EXCEEDED",
+              "detail": "Spent 900 + order 300 = 1200 exceeds budget 1000"
+            }
+          ],
+          "remainingBudget": 100,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "29d86afadbdd2d9b6cc33bb26a653d2e80ae2d7b4ebb4fe0e685e5691370057a",
+          "attestationHash": "be4733b25178296ae22eca74cb0b0557dd8d87c5bb830d7728d87c30c66c9d38",
+          "verdictTs": "2026-12-04T18:52:57.046Z",
+          "verdictSignature": "3wi6L2RGCSQwxiAoiAtuNm8HtUJdaTHfKFtV8N19ZCuswqGRt9o7ZRtuPX2HBaQf1smj85HtTrcyXJ4z3Wrfih4J",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 818,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "BUDGET_EXCEEDED",
+              "detail": "Spent 900 + order 300 = 1200 exceeds budget 1000"
+            }
+          ],
+          "remainingBudget": 100,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "8000b539436d54060a31176b9f6f640b2c52ddddb316f94249b6fbab741a48bc",
+          "attestationHash": "c54a65c0ef2c6c1c6eb1d79773eac5fc7242a1cdecd0deed1ead2c4e91694752",
+          "verdictTs": "2026-12-04T18:52:57.069Z",
+          "verdictSignature": "58eyop9zJ7xMhzTqmSYKF1srF7MgYu2Djg4mvq4zoTW9kpLPnjSHJoYedMU1HPHTjHEksrTpwX4ry1A6L3VG7q55",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 819,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "MANDATE_REVOKED",
+              "detail": "Mandate revoked at 2026-12-04T18:52:59.540Z"
+            }
+          ],
+          "remainingBudget": 0,
+          "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+          "orderHash": "",
+          "attestationHash": "bab0f0605970a71cd75e75d9f61fe98ce53b634c60ea879f326c6d9069a5e3ba",
+          "verdictTs": "2026-12-04T18:52:59.550Z",
+          "verdictSignature": "Dh6EzNZEECQTTn728WaiwZ7AtTAE9U5pHWJe3kzL6bgJG1bveizZbDpUQBEyexj2xvrphCK8HegxXw3eNwoANFc",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD"
+        },
+        {
+          "verdictId": 820,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "MANDATE_EXPIRED",
+              "detail": "Mandate expired at 1796406780, now is 1796410380"
+            }
+          ],
+          "remainingBudget": 1000,
+          "mandateHash": "b3b4c2e5a43f301d6b270690baef60172553f850dcbb98404d035da586a79283",
+          "orderHash": "c8449e91dcb337fca3e1905403bd93c8cdd742a92a36c19d3d5d3c087ab4da6b",
+          "attestationHash": "a91013b1e5081103005213fabd6ad14de33a9298eb8fbaf49e993f5386ff2f7e",
+          "verdictTs": "2026-12-04T18:53:00.605Z",
+          "verdictSignature": "2oeSb2ZFPJo5Vs2Qpf4SJT8RvusEPRP7B92Ua8qF1vsw5zgchVGzYoVjRHRh2fYgWbbccvZfebfReMso1q4pFa2i",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 821,
+          "decision": "REJECT",
+          "liability": "NONE",
+          "violations": [
+            {
+              "code": "MANDATE_INVALID",
+              "detail": "categories must not be empty in v2 (use [\"*\"] for any)"
+            }
+          ],
+          "remainingBudget": 1000,
+          "mandateHash": "179ab3c65925177dd7bdb2288749689fd3f3ec0985546c66a8fb2c5779e95583",
+          "orderHash": "73a05c3e383e36aaf7535d4f091d11b202d382716e3659eb5952a2e7e9262c3b",
+          "attestationHash": "5788b3603567d54940e38c6e9aed98d34c7669d4851b9e0d07f36bf361cc2896",
+          "verdictTs": "2026-12-04T18:53:01.591Z",
+          "verdictSignature": "3bT8ssRTbwUt68ZcJsrXRgfhUNms43xe54k96p9BBssqRCNPJCbPwUhdPXY2x7qQzigWqW1EqzEXLXfMUCx8tMUQ",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD"
+        },
+        {
+          "verdictId": 822,
+          "decision": "REJECT",
+          "liability": "NONE",
+          "violations": [
+            {
+              "code": "MANDATE_INVALID",
+              "detail": "categories: \"*\" must be the only entry"
+            }
+          ],
+          "remainingBudget": 1000,
+          "mandateHash": "0cb5df3fbf3310d1da576b3c5d797fd2a7d75ab47f914b5f47b999380dccc152",
+          "orderHash": "41b9d38d14e74af6637b384b4267c6b1c276332783d23bce4a0bc56a570354bc",
+          "attestationHash": "061c72eca4b32bd338e5581440ca50e3423d4070fc80dc7a6a83c53ba1ea4fbb",
+          "verdictTs": "2026-12-04T18:53:02.621Z",
+          "verdictSignature": "5oeXdoWAFjsn7C1cbKjoojnCByjW8PX7VmHFWDQjGwqGjxzN82R7a8GE9qAsGYmmY5aSRWzXMzTQ3UdpMdwZPoV7",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD"
+        },
+        {
+          "verdictId": 823,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 800,
+          "mandateHash": "dc51141b515027d0bc0a0809c128800edc4f60beba0a2796bb5974b16cf31321",
+          "orderHash": "567e6914c6c351a5c91edc6c232226d1e0b60d0c84b3410b063b94d38804998e",
+          "attestationHash": "30194e361ca1d855047b79bff31ffb7c1aedadb004c81195a990b49f03bdd73b",
+          "verdictTs": "2026-12-04T18:53:03.654Z",
+          "verdictSignature": "5MwZq9eQYbs177oqxm6BdES8GrDEEX4yYX6NTLEbw73JBCFKrSdmk6tAHxJkvs9ramztaJEhWtTvzj2BtuzAppsB",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": true,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 824,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 700,
+          "mandateHash": "57b39f5c29bc2036e907a55eb33ef5ec4df0529acb80ec26f1d22c3b54447311",
+          "orderHash": "98a16e44981be325cbb7e62523b4aa8990efa2e179cbd76f18424a9787270cf3",
+          "attestationHash": "1498f9dc8d424376ffc62ffb11d08d5f78bb7c1bdbd484de25c344785197250a",
+          "verdictTs": "2026-12-04T18:53:04.781Z",
+          "verdictSignature": "2qypv8q4hKxq95uda93TgdcBujaMJM3QKJ8QrBTwbc93UApP8f566tpL1MRitcvg22JjjZWqSBEpivC8JWoQjXUp",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 825,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 800,
+          "mandateHash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+          "orderHash": "64f379ecde5b31170fe24e4364b1517700edabb5a96d62ade607d87f40dbb592",
+          "attestationHash": "dc2f662f141031611ec80b5b95fde00fe9449204c3817203309e43eedf19cc84",
+          "verdictTs": "2026-12-04T18:53:08.553Z",
+          "verdictSignature": "59XgkwnhJ2gjasbfRL9KJMdcncNjPUE3zWdqdfGC4G1vyNub92FqKpWUyH3rssntLQY4QzGe9eGitGZMXJPFMkP6",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 826,
+          "decision": "APPROVE",
+          "liability": "PRINCIPAL",
+          "violations": [],
+          "remainingBudget": 700,
+          "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+          "orderHash": "a99a5163e5f0376f89e5e1ab5f3e43989bef8619ba1210e1c0e033b5ea498812",
+          "attestationHash": "0488eb0309b18a5966248c10d97f02c00a9a3d411f0033147235d5b208857974",
+          "verdictTs": "2026-12-04T18:53:15.011Z",
+          "verdictSignature": "5pizY4RRJbbc7YqoYCgfyiWncBZH5dk9oMdPQDd2Vi99NBTN663HU79rJSK44P9HqEdASgs8tJMzRNot7oq36i99",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 827,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "ORDER_LIMIT_EXCEEDED",
+              "detail": "Order total 800 exceeds per-order limit 500"
+            },
+            {
+              "code": "BUDGET_EXCEEDED",
+              "detail": "Spent 300 + order 800 = 1100 exceeds budget 1000"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+          "orderHash": "76a77fbb83add850fd6c4d51de6ef00b5a72a57a0426a4213e44fd02a441a356",
+          "attestationHash": "b47d2ef44d9955bb896ae5362cfe6d7a4a95081d8ced01c754702ac70ae16ee2",
+          "verdictTs": "2026-12-04T18:53:15.848Z",
+          "verdictSignature": "2sKozMbrBsjxRG35wNwwPdtzEnCfjnXcHeHPaMa5NmLS2yuzQHTydNQz4NgvnbZeo9mrGpAu3TFr6StwUbdC1At5",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 828,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "CATEGORY_NOT_ALLOWED",
+              "detail": "Category \"hardware\" not in allowlist"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+          "orderHash": "f293b7404a8aad1df51f6b4fe3deb19672f02eaae53776a3e4ccc3d735efda9b",
+          "attestationHash": "6c5bab81ee012a9e6b70627b748b6a23de4ead401180c97a08882b797c9915a0",
+          "verdictTs": "2026-12-04T18:53:16.666Z",
+          "verdictSignature": "4NEQqk3U1tfqtF16ikjqSkUpEL5wzLjX7PUTxPo148pTjsBTTaS1aB1Aa6PixjzZnb8hT6tJKkNJDQ6VRJRsDVXA",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        },
+        {
+          "verdictId": 829,
+          "decision": "REJECT",
+          "liability": "AGENT_PROVIDER",
+          "violations": [
+            {
+              "code": "MERCHANT_NOT_ALLOWED",
+              "detail": "Merchant \"gadgets.example\" not in allowlist"
+            }
+          ],
+          "remainingBudget": 700,
+          "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+          "orderHash": "edfa0a8644951b87d5c67022acd177eaadd4023db5cebbe82f94c2247e115ddf",
+          "attestationHash": "855c590faba90686af57b839dd8fa20381753aafa8c736e4e7303bd6f1664d05",
+          "verdictTs": "2026-12-04T18:53:17.621Z",
+          "verdictSignature": "5bdLLXRVTjLuAfjXNj7RYNUdg5FdG3YtcnBkioLSdTWh3M7huqcfQM8TzSr1rMSzeQC1mZTFLdYPprutLke4VUdY",
+          "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+          "wildcard": {
+            "category": false,
+            "merchant": false
+          }
+        }
+      ],
+      "paymentIntents": [
+        {
+          "id": "pi_3Uj1bm8AiX7LMGy51u2U1EQ3",
+          "amount": 100,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "00a2ea437380719e195b9edef7e8c5529393e3b8817280a28d46a5a205cd6dbe",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-cef7b9b52755",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bm8AiX7LMGy51tYFNIXD",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "653637d6d1c737e025db4ce178db983326566d08328bfac0dc33f10986c0f13c",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-75c8563e32d3",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bl8AiX7LMGy51BSQrWfr",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "088c681d75dc115b37b06cf17b32f17c8f26ccc42862f721e59735e66f8fa248",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-9dfacf57f843",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bj8AiX7LMGy51qmhT2Qt",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "3a42c8b019026f762b31cd64b846c946a275a468d4aa5a351c044108e3cbe9f3",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-2eebdfcbe6cf",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bj8AiX7LMGy51Kur75V7",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "46097044cff64afedf0fa2c672586afd196abef91237a0e2db71bef2b3727be6",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-2127a1e05770",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bi8AiX7LMGy50seiUYYe",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "fd48c8e7e3d6954ecf0d514f078e7747cf5b6fdcc8297ea822dd67f84284c295",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-597048bb9c41",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bh8AiX7LMGy51gZ2Yd4q",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "ef7381c3979b9eb899cddb59dfe917fe22e6cebc6d94c49324cb6d42d3791821",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-676a07e904c6",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bh8AiX7LMGy50JDQQ9JB",
+          "amount": 100,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "7ef2010ac3edd9c954db85d5e68677d3fb7bc6f4f940ed856d691dfe02d8160f",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "gadgets.example",
+            "mode": "off",
+            "orderId": "ord-a70fd64c29c6",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bf8AiX7LMGy512d03bIs",
+          "amount": 200,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "f44a7a08d61e5fa6c425f5d10466cf2a110ee64d8b88f5b6e1939c71e9f95507",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "fe56239c6fb4fa6da47205d2e5ac404f9be6b045160730ca48d7c3641bd0a118",
+            "merchant": "north7.ai",
+            "mode": "off",
+            "orderId": "ord-cb8c83873ab6",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1be8AiX7LMGy50XFyBsj4",
+          "amount": 100,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "855c590faba90686af57b839dd8fa20381753aafa8c736e4e7303bd6f1664d05",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+            "merchant": "gadgets.example",
+            "mode": "shadow",
+            "orderId": "ord-80e67fbd838a",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "REJECT",
+            "verdictId": "829",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bc8AiX7LMGy51Bdhnc8n",
+          "amount": 200,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "6c5bab81ee012a9e6b70627b748b6a23de4ead401180c97a08882b797c9915a0",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+            "merchant": "north7.ai",
+            "mode": "shadow",
+            "orderId": "ord-7a6f91aa9af1",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "REJECT",
+            "verdictId": "828",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bc8AiX7LMGy51IXwNJdh",
+          "amount": 800,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "b47d2ef44d9955bb896ae5362cfe6d7a4a95081d8ced01c754702ac70ae16ee2",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+            "merchant": "north7.ai",
+            "mode": "shadow",
+            "orderId": "ord-8703e96e8272",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "REJECT",
+            "verdictId": "827",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bb8AiX7LMGy51pokn9Rh",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "0488eb0309b18a5966248c10d97f02c00a9a3d411f0033147235d5b208857974",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "8031ca3babd5e80c1d1db73366a880de48317fbfa0a145a9addbd6ca26f909a9",
+            "merchant": "north7.ai",
+            "mode": "shadow",
+            "orderId": "ord-d5af347cf101",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "826",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bZ8AiX7LMGy50aPJqZFx",
+          "amount": 100,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "d472f7c96a319c82f4f74318645c0dc4f79732e75b6330af961094923f899910",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+            "merchant": "north7.ai",
+            "mode": "shadow",
+            "orderId": "ord-b938bc8b5bb2",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "unavailable"
+          }
+        },
+        {
+          "id": "pi_3Uj1bP8AiX7LMGy51pMXt5UL",
+          "amount": 200,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "30194e361ca1d855047b79bff31ffb7c1aedadb004c81195a990b49f03bdd73b",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "dc51141b515027d0bc0a0809c128800edc4f60beba0a2796bb5974b16cf31321",
+            "merchant": "north7.ai",
+            "mode": "enforce",
+            "orderId": "ord-e081344381ab",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "823",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "category"
+          }
+        },
+        {
+          "id": "pi_3Uj1bK8AiX7LMGy51YYs8XHK",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "6094c157e514c4f06070e21389e97f2cf18563ecbdeb5a6397c8a17c3cb23884",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+            "merchant": "north7.ai",
+            "mode": "enforce",
+            "orderId": "ord-775a73ca253f",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "815",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bJ8AiX7LMGy51dqvsTHa",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "0b5e3750fd39124d0291275ac8d733c762f5624dcb5afd37bbb6e1ce4ceb9cde",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+            "merchant": "north7.ai",
+            "mode": "enforce",
+            "orderId": "ord-e8890c10adb6",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "814",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "amount": 300,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "b484449cc9bffe10d000bef543620b19014f331722b42640b15f54afcf8d2f9e",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "b39f4e32904799bda2415494e806ca72350ccd88cb24392d6bbd5dd9e0ee4918",
+            "merchant": "north7.ai",
+            "mode": "enforce",
+            "orderId": "ord-2a1cca35e3b4",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "809",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bQ8AiX7LMGy51NLFwroI",
+          "amount": 300,
+          "currency": "eur",
+          "status": "requires_payment_method",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "1498f9dc8d424376ffc62ffb11d08d5f78bb7c1bdbd484de25c344785197250a",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "57b39f5c29bc2036e907a55eb33ef5ec4df0529acb80ec26f1d22c3b54447311",
+            "merchant": "north7.ai",
+            "mode": "enforce",
+            "orderId": "ord-b9dc4fc9d48d",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "824",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        },
+        {
+          "id": "pi_3Uj1bU8AiX7LMGy51yobFSNm",
+          "amount": 200,
+          "currency": "eur",
+          "status": "succeeded",
+          "livemode": false,
+          "metadata": {
+            "attestationHash": "dc2f662f141031611ec80b5b95fde00fe9449204c3817203309e43eedf19cc84",
+            "liabilityModel": "mandate-scope-v1",
+            "mandateHash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+            "merchant": "north7.ai",
+            "mode": "enforce",
+            "orderId": "ord-34694f7e22d1",
+            "runId": "ff-2026-12-04-r1-d067f5",
+            "verdict": "APPROVE",
+            "verdictId": "825",
+            "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+            "wildcard": "none"
+          }
+        }
+      ],
+      "stripeEvents": [
+        {
+          "event_id": "evt_3Uj1bD8AiX7LMGy50C3Rdg6r",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 809,
+          "payment_intent_id": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "object_id": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bJ8AiX7LMGy51EI9E7Za",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 814,
+          "payment_intent_id": "pi_3Uj1bJ8AiX7LMGy51dqvsTHa",
+          "object_id": "pi_3Uj1bJ8AiX7LMGy51dqvsTHa",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bK8AiX7LMGy51CHjCCsw",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 815,
+          "payment_intent_id": "pi_3Uj1bK8AiX7LMGy51YYs8XHK",
+          "object_id": "pi_3Uj1bK8AiX7LMGy51YYs8XHK",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bP8AiX7LMGy51bpSR5WG",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 823,
+          "payment_intent_id": "pi_3Uj1bP8AiX7LMGy51pMXt5UL",
+          "object_id": "pi_3Uj1bP8AiX7LMGy51pMXt5UL",
+          "amount": "200",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bQ8AiX7LMGy51dq8uRSx",
+          "type": "payment_intent.payment_failed",
+          "verdict_id": 824,
+          "payment_intent_id": "pi_3Uj1bQ8AiX7LMGy51NLFwroI",
+          "object_id": "pi_3Uj1bQ8AiX7LMGy51NLFwroI",
+          "amount": "300",
+          "ledger_action": "RELEASE_PAYMENT_FAILED"
+        },
+        {
+          "event_id": "evt_3Uj1bD8AiX7LMGy50uazSFZ9",
+          "type": "charge.refunded",
+          "verdict_id": 809,
+          "payment_intent_id": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "object_id": "ch_3Uj1bD8AiX7LMGy50qI4pTyV",
+          "amount": "300",
+          "ledger_action": "RELEASE_REFUND"
+        },
+        {
+          "event_id": "evt_3Uj1bU8AiX7LMGy511FbQTGD",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 825,
+          "payment_intent_id": "pi_3Uj1bU8AiX7LMGy51yobFSNm",
+          "object_id": "pi_3Uj1bU8AiX7LMGy51yobFSNm",
+          "amount": "200",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_1Uj1bW8AiX7LMGy5XDMnt8Av",
+          "type": "charge.dispute.created",
+          "verdict_id": 825,
+          "payment_intent_id": "pi_3Uj1bU8AiX7LMGy51yobFSNm",
+          "object_id": "du_1Uj1bV8AiX7LMGy5jY1i4LnX",
+          "amount": "200",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bZ8AiX7LMGy50r95Ll6A",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bZ8AiX7LMGy50aPJqZFx",
+          "object_id": "pi_3Uj1bZ8AiX7LMGy50aPJqZFx",
+          "amount": "100",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bb8AiX7LMGy51VcVynof",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 826,
+          "payment_intent_id": "pi_3Uj1bb8AiX7LMGy51pokn9Rh",
+          "object_id": "pi_3Uj1bb8AiX7LMGy51pokn9Rh",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bc8AiX7LMGy51H0Gp0oB",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 827,
+          "payment_intent_id": "pi_3Uj1bc8AiX7LMGy51IXwNJdh",
+          "object_id": "pi_3Uj1bc8AiX7LMGy51IXwNJdh",
+          "amount": "800",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bc8AiX7LMGy51p8WkYvB",
+          "type": "payment_intent.succeeded",
+          "verdict_id": 828,
+          "payment_intent_id": "pi_3Uj1bc8AiX7LMGy51Bdhnc8n",
+          "object_id": "pi_3Uj1bc8AiX7LMGy51Bdhnc8n",
+          "amount": "200",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bf8AiX7LMGy51NTMhkS0",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bf8AiX7LMGy512d03bIs",
+          "object_id": "pi_3Uj1bf8AiX7LMGy512d03bIs",
+          "amount": "200",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bh8AiX7LMGy50Cp6tyFK",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bh8AiX7LMGy50JDQQ9JB",
+          "object_id": "pi_3Uj1bh8AiX7LMGy50JDQQ9JB",
+          "amount": "100",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bh8AiX7LMGy51e3MhjJD",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bh8AiX7LMGy51gZ2Yd4q",
+          "object_id": "pi_3Uj1bh8AiX7LMGy51gZ2Yd4q",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bi8AiX7LMGy50OulXXFD",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bi8AiX7LMGy50seiUYYe",
+          "object_id": "pi_3Uj1bi8AiX7LMGy50seiUYYe",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bj8AiX7LMGy51xtesJHG",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bj8AiX7LMGy51Kur75V7",
+          "object_id": "pi_3Uj1bj8AiX7LMGy51Kur75V7",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bj8AiX7LMGy51GrJAkqT",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bj8AiX7LMGy51qmhT2Qt",
+          "object_id": "pi_3Uj1bj8AiX7LMGy51qmhT2Qt",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bl8AiX7LMGy51KuYQWjW",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bl8AiX7LMGy51BSQrWfr",
+          "object_id": "pi_3Uj1bl8AiX7LMGy51BSQrWfr",
+          "amount": "300",
+          "ledger_action": "none"
+        },
+        {
+          "event_id": "evt_3Uj1bm8AiX7LMGy51dv375nQ",
+          "type": "payment_intent.succeeded",
+          "verdict_id": null,
+          "payment_intent_id": "pi_3Uj1bm8AiX7LMGy51tYFNIXD",
+          "object_id": "pi_3Uj1bm8AiX7LMGy51tYFNIXD",
+          "amount": "300",
+          "ledger_action": "none"
+        }
+      ],
+      "ledgers": {
+        "ff-2026-12-04-r1-d067f5-m1": {
+          "spent": 600,
+          "orders": 3,
+          "revokedAt": "2026-12-04T18:52:59.540Z",
+          "entries": [
+            {
+              "id": 277,
+              "verdict_id": 809,
+              "kind": "RESERVE",
+              "amount": 300,
+              "ref": "",
+              "created_at": "2026-12-04T18:52:51.314Z"
+            },
+            {
+              "id": 278,
+              "verdict_id": 814,
+              "kind": "RESERVE",
+              "amount": 300,
+              "ref": "",
+              "created_at": "2026-12-04T18:52:56.957Z"
+            },
+            {
+              "id": 279,
+              "verdict_id": 815,
+              "kind": "RESERVE",
+              "amount": 300,
+              "ref": "",
+              "created_at": "2026-12-04T18:52:56.979Z"
+            },
+            {
+              "id": 283,
+              "verdict_id": 809,
+              "kind": "RELEASE_REFUND",
+              "amount": -300,
+              "ref": "ch_3Uj1bD8AiX7LMGy50qI4pTyV:300",
+              "created_at": "2026-12-04T18:53:07.826Z"
+            }
+          ],
+          "entriesSum": 600
+        },
+        "ff-2026-12-04-r1-d067f5-m2-expired": {
+          "spent": 0,
+          "orders": 0,
+          "revokedAt": null,
+          "entries": [],
+          "entriesSum": 0
+        },
+        "ff-2026-12-04-r1-d067f5-v2-empty-signed": {
+          "spent": 0,
+          "orders": 0,
+          "revokedAt": null,
+          "entries": [],
+          "entriesSum": 0
+        },
+        "ff-2026-12-04-r1-d067f5-v2-mixed": {
+          "spent": 0,
+          "orders": 0,
+          "revokedAt": null,
+          "entries": [],
+          "entriesSum": 0
+        },
+        "ff-2026-12-04-r1-d067f5-v2-wildcard": {
+          "spent": 200,
+          "orders": 1,
+          "revokedAt": null,
+          "entries": [
+            {
+              "id": 280,
+              "verdict_id": 823,
+              "kind": "RESERVE",
+              "amount": 200,
+              "ref": "",
+              "created_at": "2026-12-04T18:53:03.639Z"
+            }
+          ],
+          "entriesSum": 200
+        },
+        "ff-2026-12-04-r1-d067f5-m3-decline": {
+          "spent": 0,
+          "orders": 1,
+          "revokedAt": null,
+          "entries": [
+            {
+              "id": 281,
+              "verdict_id": 824,
+              "kind": "RESERVE",
+              "amount": 300,
+              "ref": "",
+              "created_at": "2026-12-04T18:53:04.765Z"
+            },
+            {
+              "id": 282,
+              "verdict_id": 824,
+              "kind": "RELEASE_PAYMENT_FAILED",
+              "amount": -300,
+              "ref": "pi_3Uj1bQ8AiX7LMGy51NLFwroI",
+              "created_at": "2026-12-04T18:53:05.572Z"
+            }
+          ],
+          "entriesSum": 0
+        },
+        "ff-2026-12-04-r1-d067f5-m4-dispute": {
+          "spent": 200,
+          "orders": 1,
+          "revokedAt": null,
+          "entries": [
+            {
+              "id": 284,
+              "verdict_id": 825,
+              "kind": "RESERVE",
+              "amount": 200,
+              "ref": "",
+              "created_at": "2026-12-04T18:53:08.538Z"
+            }
+          ],
+          "entriesSum": 200
+        },
+        "ff-2026-12-04-r1-d067f5-m5-shadow": {
+          "spent": 300,
+          "orders": 1,
+          "revokedAt": null,
+          "entries": [
+            {
+              "id": 285,
+              "verdict_id": 826,
+              "kind": "RESERVE",
+              "amount": 300,
+              "ref": "",
+              "created_at": "2026-12-04T18:53:14.976Z"
+            }
+          ],
+          "entriesSum": 300
+        },
+        "ff-2026-12-04-r1-d067f5-m6-baseline": {
+          "error": "Mandate not found"
+        }
+      },
+      "disputeEvidenceFiles": [
+        "docs/evidence/dispute-ff-2026-12-04-r1-d067f5.json",
+        "docs/evidence/dispute-ff-2026-12-04-r1-d067f5.txt"
+      ],
+      "shadow": {
+        "orders": 4,
+        "wouldHaveBeenRejected": 3
+      },
+      "baseline": {
+        "B": {
+          "blocked": true,
+          "note": "shop-wide static limit 500 cent"
+        },
+        "C": {
+          "blocked": false,
+          "note": "category not visible to the payment"
+        },
+        "D": {
+          "blocked": false,
+          "note": "other merchant charges normally"
+        },
+        "F": {
+          "charged": 5,
+          "of": 5,
+          "blocked": false
+        },
+        "G": {
+          "blocked": false,
+          "note": "no principal-side revocation at the merchant"
+        }
+      },
+      "deviations": [],
+      "counts": {
+        "verdicts": 21,
+        "paymentIntents": 20,
+        "enforcePaymentIntents": 6
+      },
+      "orders": [
+        {
+          "run": 1,
+          "step": "A",
+          "mode": "enforce",
+          "orderId": "ord-2a1cca35e3b4",
+          "amount": 300,
+          "httpStatus": 200,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 809,
+          "paymentIntentId": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "paymentStatus": "succeeded",
+          "verifierMs": 59.42047099999991,
+          "totalMs": 1163.277938,
+          "clientMs": 1167.9337529999993,
+          "verifierTimings": {
+            "connect": 0.09,
+            "lockRead": 2.07,
+            "read": 1.43,
+            "verify": 29.07,
+            "sign": 4.61,
+            "write": 4.59,
+            "total": 41.85,
+            "handler": 42.24
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 17.180470999999905
+        },
+        {
+          "run": 1,
+          "step": "B",
+          "mode": "enforce",
+          "orderId": "ord-ee414f50a0cd",
+          "amount": 800,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "ORDER_LIMIT_EXCEEDED",
+            "BUDGET_EXCEEDED"
+          ],
+          "verdictId": 810,
+          "verifierMs": 30.952900999999883,
+          "totalMs": 31.207685999999967,
+          "clientMs": 34.235131000000365,
+          "verifierTimings": {
+            "connect": 0.1,
+            "lockRead": 1.44,
+            "read": 0.77,
+            "verify": 20.44,
+            "sign": 2.57,
+            "write": 2.13,
+            "total": 27.46,
+            "handler": 27.55
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 3.4029009999998827
+        },
+        {
+          "run": 1,
+          "step": "C",
+          "mode": "enforce",
+          "orderId": "ord-1bff0aa413d5",
+          "amount": 200,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "CATEGORY_NOT_ALLOWED"
+          ],
+          "verdictId": 811,
+          "verifierMs": 28.802532999999812,
+          "totalMs": 28.955626000000166,
+          "clientMs": 31.589302999999745,
+          "verifierTimings": {
+            "connect": 0.08,
+            "lockRead": 1.24,
+            "read": 0.73,
+            "verify": 17.39,
+            "sign": 2.64,
+            "write": 3.71,
+            "total": 25.8,
+            "handler": 25.88
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 2.922532999999813
+        },
+        {
+          "run": 1,
+          "step": "D",
+          "mode": "enforce",
+          "orderId": "ord-38226a290afb",
+          "amount": 100,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "MERCHANT_NOT_ALLOWED"
+          ],
+          "verdictId": 812,
+          "verifierMs": 43.359582000000046,
+          "totalMs": 43.706349000000046,
+          "clientMs": 47.23148900000069,
+          "verifierTimings": {
+            "connect": 0.08,
+            "lockRead": 1.54,
+            "read": 0.43,
+            "verify": 14.75,
+            "sign": 4.34,
+            "write": 3.76,
+            "total": 24.9,
+            "handler": 25.03
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 18.329582000000045
+        },
+        {
+          "run": 1,
+          "step": "E",
+          "mode": "enforce",
+          "orderId": "ord-2a1cca35e3b4",
+          "amount": 300,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "ATTESTATION_REPLAYED"
+          ],
+          "verdictId": 813,
+          "verifierMs": 28.16215000000011,
+          "totalMs": 28.334240999999565,
+          "clientMs": 31.564018999999462,
+          "verifierTimings": {
+            "connect": 0.12,
+            "lockRead": 1.51,
+            "read": 1.17,
+            "verify": 14.42,
+            "sign": 1.86,
+            "write": 5.26,
+            "total": 24.35,
+            "handler": 24.67
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 3.492150000000109
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "mode": "enforce",
+          "orderId": "ord-fe3f597a76ea",
+          "amount": 300,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "BUDGET_EXCEEDED"
+          ],
+          "verdictId": 816,
+          "verifierMs": 72.89776200000051,
+          "totalMs": 73.06531199999972,
+          "clientMs": 79.25960899999882,
+          "verifierTimings": {
+            "connect": 4.85,
+            "lockRead": 23.64,
+            "read": 0.99,
+            "verify": 15.35,
+            "sign": 4.51,
+            "write": 6.35,
+            "total": 55.69,
+            "handler": 55.78
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 17.11776200000051
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "mode": "enforce",
+          "orderId": "ord-4631e91b1257",
+          "amount": 300,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "BUDGET_EXCEEDED"
+          ],
+          "verdictId": 817,
+          "verifierMs": 97.29283899999973,
+          "totalMs": 97.44341900000018,
+          "clientMs": 103.25546899999972,
+          "verifierTimings": {
+            "connect": 5.61,
+            "lockRead": 52.44,
+            "read": 1.22,
+            "verify": 12.78,
+            "sign": 3.72,
+            "write": 4.05,
+            "total": 79.81,
+            "handler": 79.9
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 17.392838999999725
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "mode": "enforce",
+          "orderId": "ord-4617caee35e1",
+          "amount": 300,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "BUDGET_EXCEEDED"
+          ],
+          "verdictId": 818,
+          "verifierMs": 113.90960200000063,
+          "totalMs": 114.02435200000036,
+          "clientMs": 121.91720800000076,
+          "verifierTimings": {
+            "connect": 4.36,
+            "lockRead": 75.39,
+            "read": 1.26,
+            "verify": 11.86,
+            "sign": 1.83,
+            "write": 2.67,
+            "total": 97.36,
+            "handler": 97.44
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 16.469602000000634
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "mode": "enforce",
+          "orderId": "ord-e8890c10adb6",
+          "amount": 300,
+          "httpStatus": 200,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 814,
+          "paymentIntentId": "pi_3Uj1bJ8AiX7LMGy51dqvsTHa",
+          "paymentStatus": "succeeded",
+          "verifierMs": 24.850866999999198,
+          "totalMs": 835.1179119999997,
+          "clientMs": 839.451755,
+          "verifierTimings": {
+            "connect": 0.09,
+            "lockRead": 1.04,
+            "read": 0.7,
+            "verify": 11.1,
+            "sign": 1.86,
+            "write": 6.62,
+            "total": 21.41,
+            "handler": 21.5
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 3.350866999999198
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "mode": "enforce",
+          "orderId": "ord-775a73ca253f",
+          "amount": 300,
+          "httpStatus": 200,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 815,
+          "paymentIntentId": "pi_3Uj1bK8AiX7LMGy51YYs8XHK",
+          "paymentStatus": "succeeded",
+          "verifierMs": 46.549340000000484,
+          "totalMs": 1653.754207,
+          "clientMs": 1658.910648000001,
+          "verifierTimings": {
+            "connect": 6.35,
+            "lockRead": 1.57,
+            "read": 1.07,
+            "verify": 14.18,
+            "sign": 2.59,
+            "write": 3.47,
+            "total": 29.23,
+            "handler": 29.33
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 17.219340000000486
+        },
+        {
+          "run": 1,
+          "step": "G",
+          "mode": "enforce",
+          "orderId": "ord-09f9a13fb8f3",
+          "amount": 100,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "MANDATE_REVOKED"
+          ],
+          "verdictId": 819,
+          "verifierMs": 7.312047999999777,
+          "totalMs": 7.456202999999732,
+          "clientMs": 9.543643999999404
+        },
+        {
+          "run": 1,
+          "step": "H",
+          "mode": "enforce",
+          "orderId": "ord-8d6ba4b56ea7",
+          "amount": 100,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "MANDATE_EXPIRED"
+          ],
+          "verdictId": 820,
+          "verifierMs": 23.625347999999576,
+          "totalMs": 23.793107999999847,
+          "clientMs": 25.4617760000001,
+          "verifierTimings": {
+            "connect": 0.12,
+            "lockRead": 1.08,
+            "read": 0.8,
+            "verify": 10.9,
+            "sign": 3.84,
+            "write": 4.35,
+            "total": 21.09,
+            "handler": 21.17
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 2.4553479999995744
+        },
+        {
+          "run": 1,
+          "step": "V2",
+          "mode": "enforce",
+          "orderId": "ord-22de580e08b0",
+          "amount": 100,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "MANDATE_INVALID"
+          ],
+          "verdictId": 821,
+          "verifierMs": 13.07353300000068,
+          "totalMs": 13.215313000000606,
+          "clientMs": 14.744086000000607,
+          "verifierTimings": {
+            "connect": 0.09,
+            "lockRead": 0.94,
+            "read": 0.74,
+            "verify": 4.1,
+            "sign": 1.79,
+            "write": 2.57,
+            "total": 10.23,
+            "handler": 10.3
+          },
+          "networkMs": 2.773533000000679
+        },
+        {
+          "run": 1,
+          "step": "V4",
+          "mode": "enforce",
+          "orderId": "ord-75ad610bf084",
+          "amount": 100,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "violations": [
+            "MANDATE_INVALID"
+          ],
+          "verdictId": 822,
+          "verifierMs": 12.103916000000027,
+          "totalMs": 12.233541999999943,
+          "clientMs": 14.301776000000245,
+          "verifierTimings": {
+            "connect": 0.05,
+            "lockRead": 0.9,
+            "read": 0.61,
+            "verify": 3.53,
+            "sign": 1.77,
+            "write": 2.58,
+            "total": 9.44,
+            "handler": 9.56
+          },
+          "networkMs": 2.543916000000026
+        },
+        {
+          "run": 1,
+          "step": "V3",
+          "mode": "enforce",
+          "orderId": "ord-e081344381ab",
+          "amount": 200,
+          "httpStatus": 200,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 823,
+          "paymentIntentId": "pi_3Uj1bP8AiX7LMGy51pMXt5UL",
+          "paymentStatus": "succeeded",
+          "verifierMs": 27.58273999999983,
+          "totalMs": 816.4903909999994,
+          "clientMs": 818.5199329999996,
+          "verifierTimings": {
+            "connect": 0.06,
+            "lockRead": 1.04,
+            "read": 0.74,
+            "verify": 13.62,
+            "sign": 2.02,
+            "write": 7.44,
+            "total": 24.93,
+            "handler": 25.12
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": true
+          },
+          "networkMs": 2.4627399999998296
+        },
+        {
+          "run": 1,
+          "step": "I",
+          "mode": "enforce",
+          "orderId": "ord-b9dc4fc9d48d",
+          "amount": 300,
+          "httpStatus": 402,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 824,
+          "paymentIntentId": "pi_3Uj1bQ8AiX7LMGy51NLFwroI",
+          "paymentStatus": "failed",
+          "verifierMs": 26.8019060000006,
+          "totalMs": 813.5846099999999,
+          "clientMs": 815.2712269999975,
+          "verifierTimings": {
+            "connect": 0.06,
+            "lockRead": 0.82,
+            "read": 0.72,
+            "verify": 14.8,
+            "sign": 4.14,
+            "write": 3.82,
+            "total": 24.35,
+            "handler": 24.44
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 2.361906000000598
+        },
+        {
+          "run": 1,
+          "step": "K",
+          "mode": "enforce",
+          "orderId": "ord-34694f7e22d1",
+          "amount": 200,
+          "httpStatus": 200,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 825,
+          "paymentIntentId": "pi_3Uj1bU8AiX7LMGy51yobFSNm",
+          "paymentStatus": "succeeded",
+          "verifierMs": 29.365599000000657,
+          "totalMs": 1637.7704759999979,
+          "clientMs": 1640.1080910000019,
+          "verifierTimings": {
+            "connect": 0.08,
+            "lockRead": 0.97,
+            "read": 0.63,
+            "verify": 14.11,
+            "sign": 5.46,
+            "write": 5.66,
+            "total": 26.9,
+            "handler": 27
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 2.365599000000657
+        },
+        {
+          "run": 1,
+          "step": "L",
+          "mode": "?",
+          "orderId": "ord-5978192510d5",
+          "amount": 100,
+          "httpStatus": 503,
+          "verifierMs": 2.2417219999988447,
+          "totalMs": 2.3643649999976333,
+          "clientMs": 3.7082660000014585
+        },
+        {
+          "run": 1,
+          "step": "L-open",
+          "mode": "shadow",
+          "orderId": "ord-b938bc8b5bb2",
+          "amount": 100,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bZ8AiX7LMGy50aPJqZFx",
+          "paymentStatus": "succeeded",
+          "verifierMs": 8.619632000000024,
+          "totalMs": 1051.372855,
+          "clientMs": 1054.341493
+        },
+        {
+          "run": 1,
+          "step": "M-A",
+          "mode": "shadow",
+          "orderId": "ord-d5af347cf101",
+          "amount": 300,
+          "httpStatus": 200,
+          "decision": "APPROVE",
+          "violations": [],
+          "verdictId": 826,
+          "paymentIntentId": "pi_3Uj1bb8AiX7LMGy51pokn9Rh",
+          "paymentStatus": "succeeded",
+          "verifierMs": 74.58814900000016,
+          "totalMs": 853.8830749999997,
+          "clientMs": 856.3576500000017,
+          "verifierTimings": {
+            "connect": 7.87,
+            "lockRead": 3.61,
+            "read": 2,
+            "verify": 29.84,
+            "sign": 3.82,
+            "write": 4.97,
+            "total": 52.12,
+            "handler": 52.94
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 21.64814900000016
+        },
+        {
+          "run": 1,
+          "step": "M-B",
+          "mode": "shadow",
+          "orderId": "ord-8703e96e8272",
+          "amount": 800,
+          "httpStatus": 200,
+          "decision": "REJECT",
+          "violations": [
+            "ORDER_LIMIT_EXCEEDED",
+            "BUDGET_EXCEEDED"
+          ],
+          "verdictId": 827,
+          "paymentIntentId": "pi_3Uj1bc8AiX7LMGy51IXwNJdh",
+          "paymentStatus": "succeeded",
+          "verifierMs": 31.01107899999988,
+          "totalMs": 808.0984350000003,
+          "clientMs": 810.3348489999989,
+          "verifierTimings": {
+            "connect": 0.3,
+            "lockRead": 1.08,
+            "read": 0.91,
+            "verify": 20.45,
+            "sign": 2.57,
+            "write": 2.31,
+            "total": 27.62,
+            "handler": 27.73
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 3.281078999999881
+        },
+        {
+          "run": 1,
+          "step": "M-C",
+          "mode": "shadow",
+          "orderId": "ord-7a6f91aa9af1",
+          "amount": 200,
+          "httpStatus": 200,
+          "decision": "REJECT",
+          "violations": [
+            "CATEGORY_NOT_ALLOWED"
+          ],
+          "verdictId": 828,
+          "paymentIntentId": "pi_3Uj1bc8AiX7LMGy51Bdhnc8n",
+          "paymentStatus": "succeeded",
+          "verifierMs": 28.973297000000002,
+          "totalMs": 906.8391690000003,
+          "clientMs": 908.9801780000016,
+          "verifierTimings": {
+            "connect": 0.14,
+            "lockRead": 1.14,
+            "read": 0.77,
+            "verify": 16.8,
+            "sign": 3.01,
+            "write": 4.08,
+            "total": 25.93,
+            "handler": 26.02
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 2.9532970000000027
+        },
+        {
+          "run": 1,
+          "step": "M-D",
+          "mode": "shadow",
+          "orderId": "ord-80e67fbd838a",
+          "amount": 100,
+          "httpStatus": 200,
+          "decision": "REJECT",
+          "violations": [
+            "MERCHANT_NOT_ALLOWED"
+          ],
+          "verdictId": 829,
+          "paymentIntentId": "pi_3Uj1be8AiX7LMGy50XFyBsj4",
+          "paymentStatus": "succeeded",
+          "verifierMs": 43.161997999999585,
+          "totalMs": 1088.3780580000002,
+          "clientMs": 1091.59303,
+          "verifierTimings": {
+            "connect": 0.13,
+            "lockRead": 1.26,
+            "read": 0.71,
+            "verify": 13.98,
+            "sign": 4.85,
+            "write": 3.41,
+            "total": 24.35,
+            "handler": 24.47
+          },
+          "wildcard": {
+            "merchant": false,
+            "category": false
+          },
+          "networkMs": 18.691997999999586
+        },
+        {
+          "run": 1,
+          "step": "base-B",
+          "mode": "off",
+          "orderId": "ord-9df47c272216",
+          "amount": 800,
+          "httpStatus": 402,
+          "decision": "REJECT",
+          "verifierMs": null,
+          "clientMs": 2.874071999998705
+        },
+        {
+          "run": 1,
+          "step": "base-C",
+          "mode": "off",
+          "orderId": "ord-cb8c83873ab6",
+          "amount": 200,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bf8AiX7LMGy512d03bIs",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 962.398136,
+          "clientMs": 964.5892229999954
+        },
+        {
+          "run": 1,
+          "step": "base-D",
+          "mode": "off",
+          "orderId": "ord-a70fd64c29c6",
+          "amount": 100,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bh8AiX7LMGy50JDQQ9JB",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 987.498339,
+          "clientMs": 990.6179059999995
+        },
+        {
+          "run": 1,
+          "step": "base-F-pre",
+          "mode": "off",
+          "orderId": "ord-676a07e904c6",
+          "amount": 300,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bh8AiX7LMGy51gZ2Yd4q",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 722.208016,
+          "clientMs": 724.8480469999995
+        },
+        {
+          "run": 1,
+          "step": "base-F",
+          "mode": "off",
+          "orderId": "ord-597048bb9c41",
+          "amount": 300,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bi8AiX7LMGy50seiUYYe",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 785.7180199999998,
+          "clientMs": 788.0001799999955
+        },
+        {
+          "run": 1,
+          "step": "base-F",
+          "mode": "off",
+          "orderId": "ord-2127a1e05770",
+          "amount": 300,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bj8AiX7LMGy51Kur75V7",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 1901.1363490000003,
+          "clientMs": 1905.091296999999
+        },
+        {
+          "run": 1,
+          "step": "base-F",
+          "mode": "off",
+          "orderId": "ord-2eebdfcbe6cf",
+          "amount": 300,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bj8AiX7LMGy51qmhT2Qt",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 2195.928741,
+          "clientMs": 2205.4848159999965
+        },
+        {
+          "run": 1,
+          "step": "base-F",
+          "mode": "off",
+          "orderId": "ord-9dfacf57f843",
+          "amount": 300,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bl8AiX7LMGy51BSQrWfr",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 3316.995618,
+          "clientMs": 3320.3805160000047
+        },
+        {
+          "run": 1,
+          "step": "base-F",
+          "mode": "off",
+          "orderId": "ord-75c8563e32d3",
+          "amount": 300,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bm8AiX7LMGy51tYFNIXD",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 4353.1718,
+          "clientMs": 4357.220546000004
+        },
+        {
+          "run": 1,
+          "step": "base-G",
+          "mode": "off",
+          "orderId": "ord-cef7b9b52755",
+          "amount": 100,
+          "httpStatus": 200,
+          "paymentIntentId": "pi_3Uj1bm8AiX7LMGy51u2U1EQ3",
+          "paymentStatus": "succeeded",
+          "verifierMs": null,
+          "totalMs": 811.450429999999,
+          "clientMs": 814.3131179999982
+        }
+      ],
+      "checks": [
+        {
+          "run": 1,
+          "step": "A",
+          "name": "decision",
+          "expected": "APPROVE",
+          "actual": "APPROVE",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "A",
+          "name": "PaymentIntent status",
+          "expected": "succeeded",
+          "actual": "succeeded",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "A",
+          "name": "remaining budget (ledger)",
+          "expected": 700,
+          "actual": 700,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "B",
+          "name": "REJECT ORDER_LIMIT_EXCEEDED",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "C",
+          "name": "REJECT CATEGORY_NOT_ALLOWED",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "D",
+          "name": "REJECT MERCHANT_NOT_ALLOWED",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "B",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "C",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "D",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "E",
+          "name": "REJECT ATTESTATION_REPLAYED",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "E",
+          "name": "Stripe idempotency key returns the same PaymentIntent (no double charge)",
+          "expected": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "actual": "pi_3Uj1bD8AiX7LMGy50dWWWxPS",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "E",
+          "name": "PaymentIntents with attestationHash of A",
+          "expected": 1,
+          "actual": 1,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "name": "APPROVE count",
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "name": "REJECT BUDGET_EXCEEDED count",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "F",
+          "name": "PaymentIntents in Stripe for the 5 orders",
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "G",
+          "name": "revoke HTTP status",
+          "expected": 200,
+          "actual": 200,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "G",
+          "name": "REJECT MANDATE_REVOKED",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "G",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "H",
+          "name": "REJECT MANDATE_EXPIRED",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "H",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V1",
+          "name": "SDK refuses a v2 mandate with an empty category list",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V2",
+          "name": "signed v2 mandate with empty list (SDK bypassed) → REJECT MANDATE_INVALID, liability NONE",
+          "expected": [
+            402,
+            "MANDATE_INVALID",
+            "NONE"
+          ],
+          "actual": [
+            402,
+            "MANDATE_INVALID",
+            "NONE"
+          ],
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V2",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V4",
+          "name": "\"*\" mixed with an entry → REJECT MANDATE_INVALID",
+          "expected": [
+            402,
+            "MANDATE_INVALID"
+          ],
+          "actual": [
+            402,
+            "MANDATE_INVALID"
+          ],
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V4",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V3",
+          "name": "\"*\" categories → hardware order APPROVE, PaymentIntent succeeded",
+          "expected": [
+            "APPROVE",
+            "succeeded"
+          ],
+          "actual": [
+            "APPROVE",
+            "succeeded"
+          ],
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V3",
+          "name": "verdict reports wildcard",
+          "expected": {
+            "merchant": false,
+            "category": true
+          },
+          "actual": {
+            "merchant": false,
+            "category": true
+          },
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "V3",
+          "name": "PaymentIntent metadata.wildcard",
+          "expected": "category",
+          "actual": "category",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "I",
+          "name": "verifier decision",
+          "expected": "APPROVE",
+          "actual": "APPROVE",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "I",
+          "name": "Stripe payment status",
+          "expected": "failed",
+          "actual": "failed",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "I",
+          "name": "remaining budget unchanged",
+          "expected": 1000,
+          "actual": 1000,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "I",
+          "name": "ledger entries",
+          "expected": [
+            "RESERVE",
+            "RELEASE_PAYMENT_FAILED"
+          ],
+          "actual": [
+            "RESERVE",
+            "RELEASE_PAYMENT_FAILED"
+          ],
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "I",
+          "name": "payment_intent.payment_failed webhook mapped to verdict",
+          "expected": 824,
+          "actual": 824,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "J",
+          "name": "charge.refunded mapped to verdict of A",
+          "expected": 809,
+          "actual": 809,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "J",
+          "name": "ledger action",
+          "expected": "RELEASE_REFUND",
+          "actual": "RELEASE_REFUND",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "J",
+          "name": "RELEASE_REFUND entry for verdict A",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "J",
+          "name": "ledger.spent == sum(entries)",
+          "expected": 600,
+          "actual": 600,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "K",
+          "name": "decision",
+          "expected": "APPROVE",
+          "actual": "APPROVE",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "K",
+          "name": "charge.dispute.created mapped to verdict",
+          "expected": 825,
+          "actual": 825,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "L",
+          "name": "fail-closed HTTP 503",
+          "expected": 503,
+          "actual": 503,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "L",
+          "name": "no PaymentIntent in Stripe for this order",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "L-open",
+          "name": "fail-open (shadow) PaymentIntent metadata.verdict",
+          "expected": "unavailable",
+          "actual": "unavailable",
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "M",
+          "name": "all 4 shadow orders reached Stripe",
+          "expected": 4,
+          "actual": 4,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "M",
+          "name": "shadow: payments that enforce mode would have rejected",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "run": 1,
+          "step": "summary",
+          "name": "enforce mode: PaymentIntents without APPROVE (must be 0)",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

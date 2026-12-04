@@ -293,6 +293,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
       mandateHash: verdict.mandateHash, orderHash: verdict.orderHash, attestationHash: verdict.attestationHash,
       ...(verdict.wildcard ? { wildcard: verdict.wildcard } : {}),
     };
+    const verifierTimings = verdict?.timings;
 
     if (verifierUnavailable && failMode === 'closed') {
       log({ ev: 'verifier_unavailable', orderId: order.orderId, failMode });
@@ -300,7 +301,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
     }
     if (verdict && verdict.decision === 'REJECT' && mode === 'enforce') {
       log({ ev: 'reject', orderId: order.orderId, verdictId: verdict.verdictId, violations: verdict.violations });
-      return res.status(402).json({ ...verdictOut, mode, timings: { verifierMs, totalMs: performance.now() - t0 } });
+      return res.status(402).json({ ...verdictOut, mode, timings: { verifierMs, verifierTimings, totalMs: performance.now() - t0 } });
     }
 
     // ── Stripe ──
@@ -340,7 +341,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
         return res.status(402).json({
           ...(verdictOut ?? {}), mode, verdictLabel,
           payment: { status: 'failed', paymentIntentId: failedPi.id, code: err.code, declineCode: err.decline_code },
-          ledger, timings: { verifierMs, stripeMs, totalMs: performance.now() - t0 },
+          ledger, timings: { verifierMs, verifierTimings, stripeMs, totalMs: performance.now() - t0 },
         });
       }
       log({ ev: 'stripe_error', orderId: order.orderId, verdictId: verdict?.verdictId, error: err?.message });
@@ -353,7 +354,7 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
     res.json({
       ...(verdictOut ?? {}), mode, verdictLabel,
       payment: { status: pi.status, paymentIntentId: pi.id, amount: pi.amount, currency: pi.currency },
-      timings: { verifierMs, stripeMs, totalMs: performance.now() - t0 },
+      timings: { verifierMs, verifierTimings, stripeMs, totalMs: performance.now() - t0 },
     });
   });
 

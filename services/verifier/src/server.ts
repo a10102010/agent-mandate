@@ -48,6 +48,7 @@ const inMemoryNonce = new InMemoryNonceRegistry();
 const inMemoryMerchants = new Map<string, Set<string>>(); // DEV only
 
 app.post('/verify', async (req, res) => {
+  const tHandler = performance.now();
   try {
     const { signedMandate, signedOrder, signedAttestation } = req.body;
     if (!signedMandate || !signedOrder || !signedAttestation) {
@@ -58,10 +59,10 @@ app.post('/verify', async (req, res) => {
 
     // Try Postgres (atomic verifyAndRecord)
     try {
-      const { verdictId, result, verdictSignature, verifierPubkey, verdictTs } = await store.verifyAndRecord(
+      const { verdictId, result, verdictSignature, verifierPubkey, verdictTs, timings } = await store.verifyAndRecord(
         signedMandate, signedOrder, signedAttestation, now,
       );
-      return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey, verdictTs });
+      return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey, verdictTs, timings: timings && { ...timings, handler: Math.round((performance.now() - tHandler) * 100) / 100 } });
     } catch (dbErr) {
       // Postgres unreachable: fail closed unless the explicit DEV flag is set.
       if (!inMemoryFallbackAllowed()) {
