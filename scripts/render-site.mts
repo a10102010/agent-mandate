@@ -50,7 +50,7 @@ const V: Record<string, string | number> = {
   ...(() => {
     const L = S.stripe.labeled, W = S.stripe.v2; const total = L.paymentIntents + W.paymentIntents + M.paymentIntents;
     const match = total === S.stripe.reconciliation?.total;
-    return { lbTag: L.file.match(/sandbox-(.*)-labeled/)?.[1] ?? L.file, lbChecks: `${L.checksPassed}/${L.checksTotal}`, lbPIs: L.paymentIntents,
+    return { lbTag: JSON.parse(readFileSync(join(ROOT, 'docs', L.file), 'utf8')).runs[0].runTag, lbChecks: `${L.checksPassed}/${L.checksTotal}`, lbPIs: L.paymentIntents,
       v2Checks: `${W.checksPassed}/${W.checksTotal}`, v2PIs: W.paymentIntents, stripeTotalPIs: total,
       recMatch: match ? 'matches' : 'DOES NOT MATCH', recMatchDe: match ? 'stimmt überein' : 'STIMMT NICHT',
       enforceDeviations: L.deviations + W.deviations + M.deviations,
