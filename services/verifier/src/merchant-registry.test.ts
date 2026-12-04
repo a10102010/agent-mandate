@@ -1,0 +1,90 @@
+/**
+ * Merchant binding via the registry (Postgres). Skips if DATABASE_URL is unreachable.
+ */
+import { describe, it, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import pg from 'pg';
+import { readFileSync } from 'node:fs';
+import { generateEd25519KeyPair, issueMandate, signCart, attestOrder, hashCanonicalHex, type Order, type KeyPair } from 'agent-mandate-sdk';
+import { PgStore } from './pg-store.js';
+
+const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://mandate:mandate@localhost:5432/mandate';
+let pool: pg.Pool;
+let store: PgStore;
+let pgAvailable = false;
+const principal = generateEd25519KeyPair();
+const agent = generateEd25519KeyPair();
+const now = Math.floor(Date.now() / 1000);
+const MERCHANT = `north7.ai-reg-${Math.random().toString(36).slice(2)}`; // isolated id per test run
+
+async function payload(cartKey: KeyPair) {
+  const signedMandate = await issueMandate({
+    mandate: {
+      mandateId: `reg-${Math.random().toString(36).slice(2)}`,
+      principal: { scheme: 'ed25519', pubkey: principal.pubkey },
+      agent: { id: 'a', scheme: 'ed25519', pubkey: agent.pubkey },
+      constraints: { currency: 'EUR', maxTotal: 1000, categories: ['api_credits'], merchants: [MERCHANT] },
+      validFrom: now - 60, validUntil: now + 3600,
+      policy: { liabilityModel: 'mandate-scope-v1', disputeWindowSec: 604800 },
+    },
+    principalKeyPair: principal,
+  });
+  const order: Order = { orderId: `o-${Math.random()}`, merchant: MERCHANT, currency: 'EUR', items: [{ sku: 'c', category: 'api_credits', unitPrice: 100, qty: 1 }], total: 100, createdAt: now };
+  const signedOrder = await signCart(order, cartKey);
+  const signedAttestation = await attestOrder({ agentKeyPair: agent, agentId: 'a', modelVersion: 't', mandateHash: signedMandate.mandateHash, order, traceHash: hashCanonicalHex({ r: Math.random() }), timestamp: now });
+  return { signedMandate, signedOrder, signedAttestation };
+}
+
+before(async () => {
+  pool = new pg.Pool({ connectionString: DATABASE_URL, connectionTimeoutMillis: 2000 });
+  try {
+    await pool.query('SELECT 1');
+    await pool.query(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+    store = new PgStore(pool);
+    pgAvailable = true;
+  } catch { pgAvailable = false; }
+});
+after(async () => { await pool?.end(); });
+
+describe('merchant registry binding', () => {
+  const real = generateEd25519KeyPair();
+  const foreign = generateEd25519KeyPair();
+
+  it('foreign key signs a cart as the merchant → REJECT MERCHANT_KEY_MISMATCH, AGENT_PROVIDER', async (t) => {
+    if (!pgAvailable) return t.skip('Postgres not available');
+    await store.addMerchantKey(MERCHANT, real.pubkey);
+    const p = await payload(foreign);
+    const r = await store.verifyAndRecord(p.signedMandate, p.signedOrder, p.signedAttestation, now);
+    assert.equal(r.result.decision, 'REJECT');
+    assert.equal(r.result.liability, 'AGENT_PROVIDER');
+    assert.deepEqual(r.result.violations.map(v => v.code), ['MERCHANT_KEY_MISMATCH']);
+  });
+
+  it('registered key → APPROVE', async (t) => {
+    if (!pgAvailable) return t.skip('Postgres not available');
+    const p = await payload(real);
+    const r = await store.verifyAndRecord(p.signedMandate, p.signedOrder, p.signedAttestation, now);
+    assert.equal(r.result.decision, 'APPROVE');
+  });
+
+  it('revoked merchant key → REJECT, and it cannot be re-registered', async (t) => {
+    if (!pgAvailable) return t.skip('Postgres not available');
+    await store.revokeMerchantKey(MERCHANT, real.pubkey);
+    const p = await payload(real);
+    const r = await store.verifyAndRecord(p.signedMandate, p.signedOrder, p.signedAttestation, now);
+    assert.equal(r.result.decision, 'REJECT');
+    assert.ok(r.result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
+    await assert.rejects(store.addMerchantKey(MERCHANT, real.pubkey), /revoked/);
+    const keys = await store.listMerchantKeys(MERCHANT);
+    assert.equal(keys.length, 1);
+    assert.ok(keys[0].revokedAt);
+  });
+
+  it('unknown merchant (no keys at all) → REJECT', async (t) => {
+    if (!pgAvailable) return t.skip('Postgres not available');
+    const p = await payload(generateEd25519KeyPair());
+    p.signedOrder.merchant; // merchant id with no registry rows after revocation above
+    const r = await store.verifyAndRecord(p.signedMandate, p.signedOrder, p.signedAttestation, now);
+    assert.ok(r.result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
+  });
+});

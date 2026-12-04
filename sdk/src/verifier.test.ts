@@ -827,3 +827,35 @@ describe('verifier: cart manipulation detection', () => {
     ));
   });
 });
+
+describe('verifier: merchant binding (merchantKeys)', () => {
+  beforeEach(setup);
+
+  it('rejects a cart signed by a foreign key claiming the merchant → MERCHANT_KEY_MISMATCH, AGENT_PROVIDER', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    // merchantKp signed the cart, but the registry only knows another key for shop-A
+    const registered = generateEd25519KeyPair().pubkey;
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys: [registered] });
+    assert.equal(result.decision, 'REJECT');
+    assert.equal(result.liability, 'AGENT_PROVIDER');
+    assert.ok(result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
+  });
+
+  it('approves when the cart key is registered for the merchant', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys: [generateEd25519KeyPair().pubkey, merchantKp.pubkey] });
+    assert.equal(result.decision, 'APPROVE');
+  });
+
+  it('empty registry list rejects every cart', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys: [] });
+    assert.ok(result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
+  });
+
+  it('omitted merchantKeys skips the check (backwards compatible)', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+    assert.equal(result.decision, 'APPROVE');
+  });
+});

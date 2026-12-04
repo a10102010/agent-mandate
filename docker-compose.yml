@@ -36,6 +36,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${PG_USER:-mandate}:${PG_PASSWORD}@postgres:5432/${PG_DB:-mandate}
       PORT: "3200"
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
     ports:
       - "127.0.0.1:3200:3200"
     healthcheck:

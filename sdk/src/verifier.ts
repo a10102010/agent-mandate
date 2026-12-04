@@ -37,6 +37,14 @@ export interface VerifyOrderInput {
   state: VerifierState;
   nonceRegistry: NonceRegistry;
   now: number; // unix seconds
+  /**
+   * Merchant binding: pubkeys registered for order.merchant (active keys only),
+   * looked up by the caller (verifyOrder stays pure). When given, the cart must be
+   * signed by one of them, otherwise MERCHANT_KEY_MISMATCH. An empty array rejects
+   * every cart. When omitted, the check is skipped (SDK backwards compatibility);
+   * the hosted verifier always passes it.
+   */
+  merchantKeys?: readonly string[];
 }
 
 /**
@@ -135,6 +143,14 @@ export function verifyOrder(input: VerifyOrderInput): VerifyResult {
     if (!valid) {
       violations.push({ code: 'CART_SIG_INVALID', detail: 'Merchant cart signature verification failed' });
     }
+  }
+
+  // 2d'. Merchant binding: the cart key must be registered for the order's merchant
+  if (input.merchantKeys !== undefined && !input.merchantKeys.includes(order.merchantPubkey)) {
+    violations.push({
+      code: 'MERCHANT_KEY_MISMATCH',
+      detail: `Cart signed by ${order.merchantPubkey}, which is not an active registered key of merchant ${order.merchant}`,
+    });
   }
 
   // 2e. Replay check

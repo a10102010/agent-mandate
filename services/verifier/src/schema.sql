@@ -34,3 +34,13 @@ CREATE INDEX IF NOT EXISTS idx_verdicts_mandate ON verdicts (mandate_hash);
 CREATE INDEX IF NOT EXISTS idx_verdicts_attestation ON verdicts (attestation_hash);
 CREATE INDEX IF NOT EXISTS idx_verdicts_created ON verdicts (created_at);
 CREATE INDEX IF NOT EXISTS idx_verdicts_agent ON verdicts (agent_pubkey);
+
+-- Merchant registry: which Ed25519 keys may sign carts for which merchant.
+-- The verifier looks up active keys for order.merchant and passes them to verifyOrder.
+CREATE TABLE IF NOT EXISTS merchants (
+  merchant_id TEXT NOT NULL,
+  pubkey      TEXT NOT NULL,
+  added_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  revoked_at  TIMESTAMPTZ NULL,
+  PRIMARY KEY (merchant_id, pubkey)
+);

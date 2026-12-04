@@ -104,7 +104,8 @@ export class PgStore {
       const nonceRegistry = new PreloadedNonceRegistry();
       if (nonceRes.rowCount! > 0) nonceRegistry.load([attestationHash]);
 
-      const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+      const merchantKeys = await this.activeMerchantKeys(client, signedOrder.merchant);
+      const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys });
 
       const ts = new Date().toISOString();
       const verdictSig = this.verifierKp ? signVerdict(result, ts, this.verifierKp) : null;
@@ -145,6 +146,36 @@ export class PgStore {
     } finally {
       client.release();
     }
+  }
+
+  // ── Merchant registry ──
+
+  async activeMerchantKeys(q: Pick<PoolClient, 'query'>, merchantId: string): Promise<string[]> {
+    const r = await q.query('SELECT pubkey FROM merchants WHERE merchant_id = $1 AND revoked_at IS NULL', [merchantId]);
+    return r.rows.map(x => x.pubkey);
+  }
+
+  async addMerchantKey(merchantId: string, pubkey: string): Promise<{ merchantId: string; pubkey: string; addedAt: string; created: boolean }> {
+    const r = await this.pool.query(
+      `INSERT INTO merchants (merchant_id, pubkey) VALUES ($1, $2) ON CONFLICT (merchant_id, pubkey) DO NOTHING RETURNING added_at`,
+      [merchantId, pubkey]);
+    if (r.rowCount) return { merchantId, pubkey, addedAt: r.rows[0].added_at.toISOString(), created: true };
+    const e = await this.pool.query('SELECT added_at, revoked_at FROM merchants WHERE merchant_id = $1 AND pubkey = $2', [merchantId, pubkey]);
+    if (e.rows[0].revoked_at) throw new Error('Key was revoked; register a new key');
+    return { merchantId, pubkey, addedAt: e.rows[0].added_at.toISOString(), created: false };
+  }
+
+  async revokeMerchantKey(merchantId: string, pubkey: string): Promise<{ revokedAt: string }> {
+    const r = await this.pool.query(
+      'UPDATE merchants SET revoked_at = now() WHERE merchant_id = $1 AND pubkey = $2 AND revoked_at IS NULL RETURNING revoked_at',
+      [merchantId, pubkey]);
+    if (!r.rowCount) throw new Error('Merchant key not found or already revoked');
+    return { revokedAt: r.rows[0].revoked_at.toISOString() };
+  }
+
+  async listMerchantKeys(merchantId: string): Promise<Array<{ pubkey: string; addedAt: string; revokedAt: string | null }>> {
+    const r = await this.pool.query('SELECT pubkey, added_at, revoked_at FROM merchants WHERE merchant_id = $1 ORDER BY added_at', [merchantId]);
+    return r.rows.map(x => ({ pubkey: x.pubkey, addedAt: x.added_at.toISOString(), revokedAt: x.revoked_at ? x.revoked_at.toISOString() : null }));
   }
 
   async revokeMandate(mandateId: string, principalPubkey: string, signature: string, mandateHash: string, ts: number): Promise<{ revoked: boolean; revokedAt: string }> {

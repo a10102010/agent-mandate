@@ -20,6 +20,7 @@ Reason: prompts are unbounded natural language; checking them would require an L
 ## Invariant 3: verifyOrder stays pure
 
 `verifyOrder` is a pure function: no I/O, no network calls, no file access, no database queries.
+The merchant registry lookup happens outside; the active keys are passed in as `merchantKeys`.
 Time comes only from the `now` parameter.
 State comes only from the `state` and `nonceRegistry` parameters.
 This guarantees deterministic, reproducible verification across all environments.
@@ -46,14 +47,14 @@ Note: The 20 localnet tests ran with elevated TX-size limits. All 3 Devnet runs 
 | Condition | Decision | Liability |
 |---|---|---|
 | Mandate signature invalid | REJECT | NONE (never debit) |
-| Agent mismatch, attestation invalid, hash mismatch, replay | REJECT | AGENT_PROVIDER |
+| Agent mismatch, attestation invalid, hash mismatch, merchant key not registered, replay | REJECT | AGENT_PROVIDER |
 | Order outside constraints (merchant, category, amount, budget, qty, time, count) | REJECT | AGENT_PROVIDER |
 | Order inside constraints, all checks pass | APPROVE | PRINCIPAL |
 | Wrong goods delivered | Not in verifier scope | Merchant (downstream dispute) |
 
 The verifier MUST check in this exact order:
 1. Mandate signature (fail → NONE)
-2. Attestation (signature, agent match, hash match, cart signature, replay) (fail → AGENT_PROVIDER)
+2. Attestation (signature, agent match, hash match, cart signature, merchant key registered for order.merchant → MERCHANT_KEY_MISMATCH, replay) (fail → AGENT_PROVIDER)
 3. Time window (fail → AGENT_PROVIDER)
 4. Order integrity — sum, currency (fail → AGENT_PROVIDER)
 5. Scope — merchant, category, SKU, quantity, item price, per-order limit, budget, order count (fail → AGENT_PROVIDER)

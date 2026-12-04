@@ -10,7 +10,7 @@
 
 import express from 'express';
 import pg from 'pg';
-import { verifyOrder, InMemoryNonceRegistry, type VerifierState } from 'agent-mandate-sdk';
+import { verifyOrder, InMemoryNonceRegistry, pubkeyFromBase58, type VerifierState } from 'agent-mandate-sdk';
 import { PgStore } from './pg-store.js';
 import { PreloadedNonceRegistry } from './pg-nonce.js';
 import { mandateMiddleware } from './middleware.js';
@@ -28,7 +28,6 @@ export function inMemoryFallbackAllowed(): boolean {
   return process.env.VERIFIER_DEV_INMEMORY === '1';
 }
 
-
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
@@ -43,10 +42,10 @@ const store = new PgStore(pool);
   }
 }
 
-
 // In-memory fallback for unit tests without Postgres
 const inMemoryStates = new Map<string, VerifierState>();
 const inMemoryNonce = new InMemoryNonceRegistry();
+const inMemoryMerchants = new Map<string, Set<string>>(); // DEV only
 
 app.post('/verify', async (req, res) => {
   try {
@@ -79,6 +78,7 @@ app.post('/verify', async (req, res) => {
       const result = verifyOrder({
         signedMandate, order: signedOrder, signedAttestation,
         state, nonceRegistry: nonce, now,
+        merchantKeys: [...(inMemoryMerchants.get(signedOrder.merchant) ?? [])],
       });
 
       if (result.decision === 'APPROVE') {
@@ -128,6 +128,57 @@ app.get('/verifier/pubkey', (_req, res) => {
   const current = store.getVerifierPubkey();
   if (!current) return res.status(404).json({ error: 'No verifier key configured', revoked: REVOKED_KEYS });
   res.json({ current, scheme: 'ed25519', pubkey: current, revoked: REVOKED_KEYS });
+});
+
+// ── Merchant registry (admin: header X-Admin-Key = ADMIN_API_KEY; disabled if unset) ──
+function requireAdmin(req: express.Request, res: express.Response): boolean {
+  const key = process.env.ADMIN_API_KEY;
+  if (!key) { res.status(503).json({ error: 'Admin API disabled' }); return false; }
+  if (req.headers['x-admin-key'] !== key) { res.status(401).json({ error: 'Invalid admin key' }); return false; }
+  return true;
+}
+
+/** POST /merchants — register a cart-signing key { merchantId, pubkey } */
+app.post('/merchants', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const { merchantId, pubkey } = req.body ?? {};
+  if (typeof merchantId !== 'string' || !merchantId || typeof pubkey !== 'string') return res.status(400).json({ error: 'Missing merchantId or pubkey' });
+  try {
+    if (pubkeyFromBase58(pubkey).length !== 32) throw new Error();
+  } catch { return res.status(400).json({ error: 'pubkey must be a base58 Ed25519 key' }); }
+  try {
+    res.json(await store.addMerchantKey(merchantId, pubkey));
+  } catch (err) {
+    const msg = (err as Error).message;
+    if (msg.startsWith('Key was revoked')) return res.status(409).json({ error: msg });
+    if (!inMemoryFallbackAllowed()) return res.status(503).json({ error: 'VERIFIER_DB_UNAVAILABLE' });
+    const set = inMemoryMerchants.get(merchantId) ?? new Set<string>();
+    set.add(pubkey); inMemoryMerchants.set(merchantId, set);
+    res.json({ merchantId, pubkey, created: true, devInMemory: true });
+  }
+});
+
+/** POST /merchants/:merchantId/keys/:pubkey/revoke */
+app.post('/merchants/:merchantId/keys/:pubkey/revoke', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    res.json(await store.revokeMerchantKey(req.params.merchantId, req.params.pubkey));
+  } catch (err) {
+    const msg = (err as Error).message;
+    if (msg.startsWith('Merchant key not found')) return res.status(404).json({ error: msg });
+    if (!inMemoryFallbackAllowed()) return res.status(503).json({ error: 'VERIFIER_DB_UNAVAILABLE' });
+    inMemoryMerchants.get(req.params.merchantId)?.delete(req.params.pubkey);
+    res.json({ revokedAt: new Date().toISOString(), devInMemory: true });
+  }
+});
+
+/** GET /merchants/:merchantId — public list of keys (active and revoked) */
+app.get('/merchants/:merchantId', async (req, res) => {
+  try {
+    res.json({ merchantId: req.params.merchantId, keys: await store.listMerchantKeys(req.params.merchantId) });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
 });
 
 app.get('/verdicts/:id', async (req, res) => {
