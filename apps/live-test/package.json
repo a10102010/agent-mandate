@@ -12,6 +12,9 @@
     "@solana/spl-token": "^0.4.6",
     "@solana/web3.js": "^1.95.0",
     "bn.js": "^5.2.1",
+    "bs58": "^6.0.0",
+    "pg": "^8.23.1",
+    "stripe": "^23.2.0",
     "tweetnacl": "^1.0.3"
   },
   "devDependencies": {

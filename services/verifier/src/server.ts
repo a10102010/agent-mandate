@@ -58,10 +58,10 @@ app.post('/verify', async (req, res) => {
 
     // Try Postgres (atomic verifyAndRecord)
     try {
-      const { verdictId, result, verdictSignature, verifierPubkey } = await store.verifyAndRecord(
+      const { verdictId, result, verdictSignature, verifierPubkey, verdictTs } = await store.verifyAndRecord(
         signedMandate, signedOrder, signedAttestation, now,
       );
-      return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey });
+      return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey, verdictTs });
     } catch (dbErr) {
       // Postgres unreachable: fail closed unless the explicit DEV flag is set.
       if (!inMemoryFallbackAllowed()) {
@@ -117,6 +117,44 @@ app.post('/mandates/:mandateId/revoke', async (req, res) => {
     if (msg === 'Already revoked') return res.status(409).json({ error: msg });
     if (msg === 'Mandate not found') return res.status(404).json({ error: msg });
     res.status(500).json({ error: msg });
+  }
+});
+
+/**
+ * Merchant-only endpoints (shared secret MERCHANT_API_KEY, header X-Merchant-Key).
+ * Disabled (503) when MERCHANT_API_KEY is not set.
+ */
+function requireMerchant(req: express.Request, res: express.Response): boolean {
+  const key = process.env.MERCHANT_API_KEY;
+  if (!key) { res.status(503).json({ error: 'Merchant API disabled' }); return false; }
+  if (req.headers['x-merchant-key'] !== key) { res.status(401).json({ error: 'Invalid merchant key' }); return false; }
+  return true;
+}
+
+/** POST /verdicts/:id/release — book back a reservation after PSP decline or refund */
+app.post('/verdicts/:id/release', async (req, res) => {
+  if (!requireMerchant(req, res)) return;
+  const { kind, ref, amount } = req.body ?? {};
+  if (kind !== 'RELEASE_PAYMENT_FAILED' && kind !== 'RELEASE_REFUND') return res.status(400).json({ error: 'Invalid kind' });
+  if (typeof ref !== 'string' || !ref) return res.status(400).json({ error: 'Missing ref' });
+  if (amount !== undefined && (!Number.isSafeInteger(amount) || amount < 0)) return res.status(400).json({ error: 'Invalid amount' });
+  try {
+    res.json(await store.releaseReservation(Number(req.params.id), kind, ref, amount));
+  } catch (err) {
+    const msg = (err as Error).message;
+    res.status(msg === 'No reservation for verdict' ? 404 : 500).json({ error: msg });
+  }
+});
+
+/** GET /mandates/:mandateId/ledger — spent counter plus append-only entries */
+app.get('/mandates/:mandateId/ledger', async (req, res) => {
+  if (!requireMerchant(req, res)) return;
+  try {
+    const l = await store.getLedger(req.params.mandateId);
+    if (!l) return res.status(404).json({ error: 'Mandate not found' });
+    res.json(l);
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
   }
 });
 

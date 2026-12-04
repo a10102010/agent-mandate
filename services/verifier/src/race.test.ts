@@ -73,6 +73,7 @@ describe('race: Postgres concurrency (skip if no DB)', () => {
       store = new PgStore(pool);
       await store.addMerchantKey('north7.ai', merchantKp.pubkey);
       // Reset tables
+      await pool.query('DELETE FROM ledger_entries');
       await pool.query('DELETE FROM verdicts');
       await pool.query('DELETE FROM nonces');
       await pool.query('DELETE FROM ledger');

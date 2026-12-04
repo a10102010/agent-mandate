@@ -10,3 +10,6 @@ _vendor/
 deploy-devnet.json
 *.keypair
 ~/.fivefield/
+apps/live-test/logs/
+tools/pg/data/
+tools/pg/pg.log
