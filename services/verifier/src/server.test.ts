@@ -155,6 +155,7 @@ describe('verifier: POST /verify (in-memory fallback)', () => {
     const data = await res.json() as any;
     assert.equal(res.status, 404);
     assert.equal(data.error, 'No verifier key configured');
+    assert.ok(data.revoked.some((k: any) => k.pubkey === 'G3ZYxY2AbWjESbhZMbuXmtGsxdiGL3EieWDm4LSZjpzG' && k.compromisedSince && k.revokedAt));
   });
 
   it('teardown', () => { server.close(); });

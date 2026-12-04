@@ -1,0 +1,8 @@
+[
+  {
+    "pubkey": "G3ZYxY2AbWjESbhZMbuXmtGsxdiGL3EieWDm4LSZjpzG",
+    "compromisedSince": "2026-10-31T22:58:27Z",
+    "revokedAt": "2026-12-04T17:15:40Z",
+    "reason": "Secret key committed in docker-compose.yml (commit 25efbd3, public repo). See docs/SECURITY.md."
+  }
+]

@@ -14,6 +14,20 @@ import { verifyOrder, InMemoryNonceRegistry, type VerifierState } from 'agent-ma
 import { PgStore } from './pg-store.js';
 import { PreloadedNonceRegistry } from './pg-nonce.js';
 import { mandateMiddleware } from './middleware.js';
+import { readFileSync } from 'node:fs';
+
+/** Keys that must never sign again (public list, see docs/SECURITY.md). */
+export interface RevokedKey { pubkey: string; compromisedSince: string; revokedAt: string; reason?: string }
+export const REVOKED_KEYS: RevokedKey[] = JSON.parse(readFileSync(new URL('./revoked-keys.json', import.meta.url), 'utf8'));
+
+/**
+ * In-memory fallback (no Postgres) is DEV ONLY: no shared budget across instances,
+ * nothing persisted. Production default: Postgres required, otherwise 503.
+ */
+export function inMemoryFallbackAllowed(): boolean {
+  return process.env.VERIFIER_DEV_INMEMORY === '1';
+}
+
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -21,6 +35,14 @@ app.use(express.json({ limit: '1mb' }));
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://mandate:mandate@localhost:5432/mandate';
 const pool = new pg.Pool({ connectionString: DATABASE_URL });
 const store = new PgStore(pool);
+
+{
+  const current = store.getVerifierPubkey();
+  if (current && REVOKED_KEYS.some(k => k.pubkey === current)) {
+    throw new Error(`Refusing to start: VERIFIER_SECRET_KEY belongs to revoked pubkey ${current}`);
+  }
+}
+
 
 // In-memory fallback for unit tests without Postgres
 const inMemoryStates = new Map<string, VerifierState>();
@@ -41,8 +63,12 @@ app.post('/verify', async (req, res) => {
         signedMandate, signedOrder, signedAttestation, now,
       );
       return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey });
-    } catch {
-      // Fallback: in-memory (for unit tests without Postgres)
+    } catch (dbErr) {
+      // Postgres unreachable: fail closed unless the explicit DEV flag is set.
+      if (!inMemoryFallbackAllowed()) {
+        return res.status(503).json({ error: 'VERIFIER_DB_UNAVAILABLE', detail: (dbErr as Error).message });
+      }
+      // DEV fallback: in-memory (unit tests without Postgres)
       const mandateId = signedMandate.mandate.mandateId;
       const state = inMemoryStates.get(mandateId) ?? { spent: 0, orders: 0 };
       const nonce = new PreloadedNonceRegistry();
@@ -94,10 +120,14 @@ app.post('/mandates/:mandateId/revoke', async (req, res) => {
   }
 });
 
+/**
+ * GET /verifier/pubkey — current signing key plus revoked keys.
+ * `pubkey` is kept as an alias of `current` for existing clients.
+ */
 app.get('/verifier/pubkey', (_req, res) => {
-  const pubkey = store.getVerifierPubkey();
-  if (!pubkey) return res.status(404).json({ error: 'No verifier key configured' });
-  res.json({ pubkey, scheme: 'ed25519' });
+  const current = store.getVerifierPubkey();
+  if (!current) return res.status(404).json({ error: 'No verifier key configured', revoked: REVOKED_KEYS });
+  res.json({ current, scheme: 'ed25519', pubkey: current, revoked: REVOKED_KEYS });
 });
 
 app.get('/verdicts/:id', async (req, res) => {

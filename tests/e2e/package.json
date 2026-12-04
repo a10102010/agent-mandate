@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --import tsx --test flow.test.ts"
+    "test": "VERIFIER_DEV_INMEMORY=1 node --import tsx --test flow.test.ts"
   },
   "dependencies": {
     "agent-mandate-sdk": "file:../../sdk",

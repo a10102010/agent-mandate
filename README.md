@@ -117,7 +117,7 @@ cd ../../tests/e2e && npm install
 cd tests/e2e && npm test
 ```
 
-The E2E test runs all services in-process without Docker or Postgres. The verifier falls back to in-memory state when no database is available.
+The E2E test runs all services in-process without Docker or Postgres, using the in-memory fallback. That fallback is DEV ONLY and must be enabled explicitly with `VERIFIER_DEV_INMEMORY=1`; without it the verifier answers 503 when Postgres is unreachable.
 
 ### Production (with Postgres)
 
@@ -129,7 +129,9 @@ docker run -d --name mandate-pg -e POSTGRES_USER=mandate -e POSTGRES_PASSWORD=ma
 psql postgresql://mandate:mandate@localhost:5432/mandate < services/verifier/src/schema.sql
 
 # Start services
-DATABASE_URL=postgresql://mandate:mandate@localhost:5432/mandate PORT=3200 node --import tsx services/verifier/src/server.ts
+# VERIFIER_SECRET_KEY comes from an env file outside the repo (chmod 600), never from git
+set -a; . ~/.fivefield/verifier.env; set +a
+DATABASE_URL=postgresql://mandate:mandate@localhost:5432/mandate PORT=3200 node --import tsx services/verifier/src/start.ts
 PORT=3100 node --import tsx apps/approve/src/server.ts
 PORT=3300 node --import tsx apps/shop/src/server.ts
 
@@ -164,6 +166,10 @@ The verifier checks in strict order, with early return:
 3. **Time window** — mandate validity — fail → `REJECT`, liability `AGENT_PROVIDER`
 4. **Order integrity** — total = sum of items, currency match — fail → `REJECT`, liability `AGENT_PROVIDER`
 5. **Scope** — merchant, category, SKU, qty, item price, per-order limit, budget, order count — fail → `REJECT`, liability `AGENT_PROVIDER`
+
+### Verifier signing key
+
+`GET /verifier/pubkey` returns `{ current, revoked: [...] }`. Verdicts signed with a revoked key must not be trusted (see [docs/SECURITY.md](docs/SECURITY.md)).
 
 ## Status
 
