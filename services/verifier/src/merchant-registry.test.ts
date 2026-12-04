@@ -103,6 +103,9 @@ describe('stats: signature breakdown', () => {
       assert.equal(after.test - base.test, 1);
       assert.equal(after.approved - base.approved, 2);
       assert.equal(after.rejected - base.rejected, 0, 'test verdicts excluded');
+      assert.equal(after.testAndDemo - base.testAndDemo, 1);
+      assert.equal(after.thirdPartyOrReal - base.thirdPartyOrReal, 2, 'non-test verdicts created now count as third party / real');
+      assert.equal(typeof after.earlyDevelopment.total, 'number');
     } finally {
       await pool.query("DELETE FROM verdicts WHERE attestation_hash IN ('stat-1','stat-2','stat-3')");
     }

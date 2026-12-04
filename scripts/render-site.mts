@@ -49,7 +49,7 @@ const V: Record<string, string | number> = {
   recTotal: S.stripe.reconciliation?.total ?? '?', recFailed: S.stripe.reconciliation?.failed ?? '?',
 };
 const fill = (t: string) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in V)) throw new Error(`unknown placeholder ${k}`); return String(V[k]); });
-const footer = `Generated ${V.generatedAt} from commit ${V.commitRepo} (verifier deployed: ${V.commitVerifier}, site: ${V.commitSite}).`;
+const footer = `Generated ${V.generatedAt} from commit ${V.commitRepo} (verifier deployed: ${V.commitVerifier}).`;
 
 // ── minimal markdown → html ──
 function md(src: string): string {
@@ -130,7 +130,10 @@ const LB = S.stripe.labeled;
 const LBtag = JSON.parse(readFileSync(join(ROOT, 'docs', LB.file), 'utf8')).runs[0].runTag;
 const further = `Further: ${M.runs} earlier runs (${M.generatedAt.slice(0, 10)}): ${M.checksPassed}/${M.checksTotal} checks, ${M.paymentIntents} PaymentIntents, ${M.deviations} without APPROVE`;
 const shownRows = [
-  ['Without an APPROVE verdict, no PaymentIntent is created (PSP side)', `Primary: labeled Stripe sandbox run <code>${esc(LBtag)}</code> (${LB.generatedAt.slice(0, 10)}): ${LB.checksPassed}/${LB.checksTotal} checks, ${LB.paymentIntents} PaymentIntents, ${LB.deviations} without APPROVE in enforce mode; every enforce-mode REJECT verdict has 0 PaymentIntents (CSV). ${further}. All ${V.recTotal} PaymentIntents in the account reconciled by run and mode.`, `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')}; ${link(GH + 'docs/stripe-export-labeled.csv', 'PaymentIntent CSV')}; ${link(GH + 'docs/stripe-reject-proof-labeled.csv', 'REJECT proof CSV')}; ${verifyCmd}`, LB.generatedAt.slice(0, 10)],
+  ['Without an APPROVE verdict, no PaymentIntent is created (PSP side)', (() => {
+    const V2 = S.stripe.v2; const sumPI = LB.paymentIntents + V2.paymentIntents + M.paymentIntents;
+    return `Labeled run <code>${esc(LBtag)}</code> (primary): ${LB.checksPassed}/${LB.checksTotal} checks, ${LB.paymentIntents} PaymentIntents · v2 run: ${V2.checksPassed}/${V2.checksTotal} checks, ${V2.paymentIntents} PaymentIntents · ${M.runs} earlier runs: ${M.checksPassed}/${M.checksTotal} checks, ${M.paymentIntents} PaymentIntents · <strong>total ${LB.paymentIntents} + ${V2.paymentIntents} + ${M.paymentIntents} = ${sumPI} PaymentIntents</strong>; Stripe API count of the account: ${V.recTotal}${sumPI === V.recTotal ? ' (matches)' : ' (DOES NOT MATCH)'}. In enforce mode: ${LB.deviations + V2.deviations + M.deviations} PaymentIntents without APPROVE; every enforce-mode REJECT verdict of the labeled run has 0 PaymentIntents (CSV).`;
+  })(), `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')}; ${link(GH + 'docs/stripe-export-labeled.csv', 'PaymentIntent CSV')}; ${link(GH + 'docs/stripe-reject-proof-labeled.csv', 'REJECT proof CSV')}; ${verifyCmd}`, LB.generatedAt.slice(0, 10)],
   ['Budget holds under concurrent orders', `Primary: labeled run: ${LB.concurrent.orders} concurrent orders over budget, ${Math.max(...LB.concurrent.chargedWithVerifier)} charged with the verifier, ${Math.max(...LB.concurrent.chargedWithout)} without. Further: ${M.runs} earlier runs, ${V.concWith} vs ${V.concWithout} in each`, `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')} (scenario F)`, LB.generatedAt.slice(0, 10)],
   ['Revocation takes effect at the next check', `Primary: labeled run, first order after the revoke response rejected within ${fmt1(LB.revokeMaxMs)} ms. Further: ${M.runs} earlier runs, max ${V.revokeMax} ms`, `evidence page (scenario G); ${link('/mandate.html#demo', 'live demo')} "Revoke, then order"`, LB.generatedAt.slice(0, 10)],
   ['Cart signature must come from a key registered for the merchant', `Verifier tests (MERCHANT_KEY_MISMATCH); live demo "Wrong merchant"`, `${link('/mandate.html#demo', 'live demo')}; ${link(GH + 'services/verifier/src/merchant-registry.test.ts', 'test')}`, V.generatedDate],
@@ -139,10 +142,11 @@ const shownRows = [
 ];
 const notDone = ['Independent reproduction by a third party', 'Security audit', 'Any real-money transaction', 'Issuer-side integration', 'Signing in a bank app or EUDI wallet (the approval page is a placeholder)', 'Legal opinion on whether a passkey-signed mandate counts as SCA', 'Comparison against Stripe Radar rules', 'Latency measured on production hardware (all latency figures are from a laptop)', 'Adapters exercised against Google or Mastercard systems (only against the published formats)', 'Pilot partner', 'Customers', 'Revenue'];
 const incidents = [
-  ['2026-11-06', 'Solana 1,232-byte transaction limit: two signatures did not fit.', 'Fixed on the on-chain fix branch (prepare_order); not deployed.'],
+  ['2026-11-06', 'Solana 1,232-byte transaction limit: two signatures did not fit.', 'Worked around on devnet the same day (merchant signature made optional); proper fix (prepare_order) on branch onchain-binding, not deployed.'],
   ['2026-12-04', `Verifier signing key was committed to the public repo on 2026-10-31.`, `Rotated, old key revoked; ${V.revokedKeyVerdicts} verdicts carry the revoked key.`],
   ['2026-12-04', 'Hosted verifier did not bind the cart signature to the merchant.', 'Merchant key registry, MERCHANT_KEY_MISMATCH; deployed.'],
   ['2026-12-04', `On-chain program: ${V.onchainFindings} findings (payout not bound to the cleared merchant, order hash not recomputed, resolve callable by anyone, empty category list skipped the check, budget counted twice, payout from escrow never executed, free merchant hash).`, `Fixed on a branch with ${V.onchainPassing} local tests; not reviewed, not deployed.`],
+  ['2026-12-04', 'The devnet evidence published on 6 Nov reported a token movement (escrow 10→7). The build moved no tokens.', 'Evidence marked superseded, landing page corrected.'],
   ['2026-12-04', 'Verifier fell back to in-memory mode without revocation checks when the database was down.', 'Fails closed (503); deployed.'],
   ['2026-12-04', 'The "Try the verifier" section and the demo page were static illustrations presented as live.', 'Replaced by a live demo against the public verifier; static pages redirect.'],
 ];
@@ -185,7 +189,8 @@ ${incidents.map((r) => tr(r.map(esc))).join('\n')}
 ${tr(['Live demo', link('/mandate.html#demo', 'mandate.html#demo') + ' — every click creates a real verdict (stored as test data)'])}
 ${tr(['Verifier public key (current)', `<code>${esc(S.live.pubkey.current)}</code>`])}
 ${tr(['Revoked keys', S.live.pubkey.revoked.map((k: any) => `<code>${esc(k.pubkey)}</code> (compromised since ${esc(k.compromisedSince)}, revoked ${esc(k.revokedAt)})`).join('<br>')])}
-${tr(['Verdicts (live /stats, ' + esc(S.live.fetchedAt) + ')', `${st.verdicts} total: ${st.approved} approved and ${st.rejected} rejected outside tests, ${st.test} test or demo verdicts. Signatures: ${st.signatures.unsigned} unsigned (before signing existed), ${st.signatures.revokedKey} with the revoked key, ${st.signatures.currentKey} with the current key.`])}
+${(() => { const e = st.earlyDevelopment; return tr(['Verdicts (live /stats, ' + esc(S.live.fetchedAt) + ')', `Early development verdicts (${esc(e.from)} to ${esc(e.to)}), generated by us: ${e.total} (${e.approved} approve, ${e.rejected} reject; ${e.unsigned} unsigned, ${e.revokedKey} signed with the revoked key)<br>Test and demo verdicts since 4 Dec: ${st.testAndDemo}`]); })()}
+${tr(['', `<strong>Verdicts from third parties or from real payments: ${st.thirdPartyOrReal}</strong>`])}
 ${tr(['Endpoints', `${link('/mandate/stats', '/mandate/stats')} · ${link('/mandate/verifier/pubkey', '/mandate/verifier/pubkey')} · ${link('/mandate/verdicts', '/mandate/verdicts')}`])}
 </table>
 

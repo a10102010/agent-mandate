@@ -52,6 +52,9 @@ const second = (url: string) => execFileSync('ssh', ['-o', 'BatchMode=yes', SECO
 
 console.log(`check-site ${LOCAL ? '(LOCAL preview: ' + LOCAL + ')' : '(LIVE, no cache buster)'} — status.json ${S.generatedAt}, commit ${S.commits.repo}`);
 const linkCache = new Map<string, number>();
+// the commit actually running on the server (not the one recorded at build time)
+const DEPLOYED_VERIFIER = LOCAL ? null : execFileSync('ssh', ['-o', 'BatchMode=yes', 'developer@109.199.102.187', 'git -C /home/developer/agent-mandate rev-parse --short HEAD'], { encoding: 'utf8' }).trim();
+if (DEPLOYED_VERIFIER) console.log(`deployed verifier commit (live, via ssh): ${DEPLOYED_VERIFIER}`);
 for (const p of PAGES) {
   console.log(`\n${p.url}`);
   let body: string;
@@ -70,7 +73,11 @@ for (const p of PAGES) {
     body = a.body;
   }
   for (const k of p.must) { if (!body.includes(String(V[k]))) fail(`${p.local}: value ${k}=${V[k]} from status.json not found`); }
-  if (p.footer) { if (!body.includes(`from commit ${S.commits.repo}`)) fail(`${p.local}: footer "from commit ${S.commits.repo}" missing`); }
+  if (p.footer) {
+    if (!body.includes(`from commit ${S.commits.repo}`)) fail(`${p.local}: footer "from commit ${S.commits.repo}" missing`);
+    const fv = body.match(/verifier deployed: ([0-9a-f]{7,})/)?.[1];
+    if (!LOCAL) { if (!fv || fv !== DEPLOYED_VERIFIER) fail(`${p.local}: footer verifier commit ${fv} ≠ actually deployed ${DEPLOYED_VERIFIER}`); }
+  }
   if (/\{\{\w+\}\}/.test(body)) fail(`${p.local}: unfilled placeholder`);
   const text = visible(body);
   for (const [name, re] of FORBIDDEN) { const m = text.match(re); if (m) fail(`${p.local}: forbidden ${name}: "…${text.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`); }
