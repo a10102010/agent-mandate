@@ -47,6 +47,15 @@ const V: Record<string, string | number> = {
   currentPubkey: S.live.pubkey.current,
   account: M.account, accountShort: `acct_…${M.account.slice(-4)}`,
   recTotal: S.stripe.reconciliation?.total ?? '?', recFailed: S.stripe.reconciliation?.failed ?? '?',
+  ...(() => {
+    const L = S.stripe.labeled, W = S.stripe.v2; const total = L.paymentIntents + W.paymentIntents + M.paymentIntents;
+    const match = total === S.stripe.reconciliation?.total;
+    return { lbTag: L.file.match(/sandbox-(.*)-labeled/)?.[1] ?? L.file, lbChecks: `${L.checksPassed}/${L.checksTotal}`, lbPIs: L.paymentIntents,
+      v2Checks: `${W.checksPassed}/${W.checksTotal}`, v2PIs: W.paymentIntents, stripeTotalPIs: total,
+      recMatch: match ? 'matches' : 'DOES NOT MATCH', recMatchDe: match ? 'stimmt überein' : 'STIMMT NICHT',
+      enforceDeviations: L.deviations + W.deviations + M.deviations,
+      lbRevoke: fmt1(L.revokeMaxMs), lbRevokeDe: de(fmt1(L.revokeMaxMs)), latFile: S.latency.file, stripeMainFile: 'docs/' + M.file };
+  })(),
 };
 const fill = (t: string) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in V)) throw new Error(`unknown placeholder ${k}`); return String(V[k]); });
 const footer = `Generated ${V.generatedAt} from commit ${V.commitRepo} (verifier deployed: ${V.commitVerifier}).`;

@@ -25,7 +25,7 @@ const BASE = 'https://www.north7.ai';
 
 const PAGES: Array<{ url: string; local: string; must: string[]; footer: boolean }> = [
   { url: `${BASE}/mandate.html`, local: 'mandate.html', footer: true,
-    must: ['offchainTotal', 'stripePIs', 'stripeSigs', 'onchainPassing', 'adapters', 'violationCodes', 'revokeMax', 'latP95', 'seqP50', 'seqP99', 'currentPubkey'] },
+    must: ['offchainTotal', 'stripePIs', 'stripeTotalPIs', 'stripeSigs', 'onchainPassing', 'onchainFindings', 'adapters', 'violationCodes', 'revokeMax', 'latP95', 'seqP50', 'seqP99', 'currentPubkey'] },
   { url: `${BASE}/mandate/`, local: 'mandate/index.html', footer: true,
     must: ['offchainTotal', 'stripePIs', 'stripeSigs', 'onchainPassing', 'revokeMax', 'currentPubkey', 'concWith', 'concWithout'] },
   { url: `${BASE}/mandate/security.html`, local: 'mandate/security.html', footer: true, must: ['onchainPassing', 'revokedKeyVerdicts'] },
@@ -38,6 +38,7 @@ const FORBIDDEN: Array<[string, RegExp]> = [
   ['"all three parties"', /all three parties|alle drei Parteien/i], ['"escrow 10"', /escrow 10/i], ['"LLC"', /\bLLC\b/],
   ['abbreviated placeholder key/signature', /\b[1-9A-HJ-NP-Za-km-z]{3,5}\.\.\.[1-9A-HJ-NP-Za-km-z]{3,5}\b/],
   ['"Live on Solana mainnet"', /on Solana mainnet/i],
+  ['"57 payments cross-checked"', /57 (payments|PaymentIntents) cross-checked/i], ['"Fix in progress"', /Fix in progress|Fix in Arbeit/i],
 ];
 const failures: string[] = [];
 const fail = (m: string) => { failures.push(m); console.log('  FAIL', m); };
@@ -52,6 +53,7 @@ const second = (url: string) => execFileSync('ssh', ['-o', 'BatchMode=yes', SECO
 
 console.log(`check-site ${LOCAL ? '(LOCAL preview: ' + LOCAL + ')' : '(LIVE, no cache buster)'} — status.json ${S.generatedAt}, commit ${S.commits.repo}`);
 const linkCache = new Map<string, number>();
+const bodies = new Map<string, string>();
 // the commit actually running on the server (not the one recorded at build time)
 const DEPLOYED_VERIFIER = LOCAL ? null : execFileSync('ssh', ['-o', 'BatchMode=yes', 'developer@109.199.102.187', 'git -C /home/developer/agent-mandate rev-parse --short HEAD'], { encoding: 'utf8' }).trim();
 if (DEPLOYED_VERIFIER) console.log(`deployed verifier commit (live, via ssh): ${DEPLOYED_VERIFIER}`);
@@ -72,6 +74,7 @@ for (const p of PAGES) {
     if (existsSync(expected) && md5(readFileSync(expected, 'utf8')) !== md5(a.body)) fail(`${p.url}: live page differs from site/dist/${p.local}`);
     body = a.body;
   }
+  bodies.set(p.url, body);
   for (const k of p.must) { if (!body.includes(String(V[k]))) fail(`${p.local}: value ${k}=${V[k]} from status.json not found`); }
   if (p.footer) {
     if (!body.includes(`from commit ${S.commits.repo}`)) fail(`${p.local}: footer "from commit ${S.commits.repo}" missing`);
@@ -95,5 +98,10 @@ for (const p of PAGES) {
   }
   console.log(`  values ${p.must.length} checked, internal links ${ok}/${new Set(hrefs).size} OK, forbidden list clean: ${!failures.some((f) => f.startsWith(p.local + ': forbidden'))}`);
 }
+// total PaymentIntents must be the same on mandate.html and on the status page
+{ const tot = (b: string) => b.match(/total \d+ \+ \d+ \+ \d+ = (\d+) PaymentIntents/)?.[1];
+  const a = tot(bodies.get(`${BASE}/mandate.html`) ?? ''), b = tot(bodies.get(`${BASE}/mandate/`) ?? '');
+  console.log(`\nPaymentIntent total: mandate.html ${a}, status page ${b}`);
+  if (!a || a !== b) fail(`PaymentIntent total differs: mandate.html ${a} vs status page ${b}`); }
 console.log(`\n${failures.length ? `FAILED: ${failures.length} problem(s)` : 'ALL CHECKS PASSED'}`);
 process.exit(failures.length ? 1 : 0);
