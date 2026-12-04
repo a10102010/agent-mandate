@@ -1,0 +1,524 @@
+{
+  "generatedAt": "2026-12-04T19:58:56.700Z",
+  "commits": {
+    "repo": "dac10fd",
+    "repoBranch": "status-page",
+    "deployedVerifier": "87c42a8",
+    "deployedSite": "f72747c"
+  },
+  "tests": {
+    "offchain": {
+      "total": 160,
+      "pass": 160,
+      "fail": 0,
+      "allGreen": true
+    },
+    "adapters": {
+      "total": 29
+    },
+    "mcp": {
+      "local": 1,
+      "liveOptIn": 5
+    },
+    "suites": [
+      {
+        "name": "SDK",
+        "dir": "sdk",
+        "group": "offchain",
+        "tests": 63,
+        "pass": 63,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "Verifier",
+        "dir": "services/verifier",
+        "group": "offchain",
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "Shop",
+        "dir": "apps/shop",
+        "group": "offchain",
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "Approve",
+        "dir": "apps/approve",
+        "group": "offchain",
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "E2E",
+        "dir": "tests/e2e",
+        "group": "offchain",
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "Adapter AP2",
+        "dir": "adapters/ap2",
+        "group": "offchain",
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "Adapter Verifiable Intent",
+        "dir": "adapters/verifiable-intent",
+        "group": "offchain",
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "Adapter x402",
+        "dir": "adapters/x402",
+        "group": "offchain",
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      },
+      {
+        "name": "MCP (local)",
+        "dir": "apps/mcp",
+        "group": "mcp",
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "exitCode": 0
+      }
+    ],
+    "onchain": {
+      "skipped": false,
+      "branch": "onchain-binding",
+      "commit": "0dd4a55",
+      "passing": 41,
+      "failing": 0,
+      "txSize": [
+        {
+          "case": "1 item, agent only",
+          "prepare": 516,
+          "clear": 795
+        },
+        {
+          "case": "1 item, agent + merchant",
+          "prepare": 516,
+          "clear": 1065
+        },
+        {
+          "case": "8 items, agent + merchant",
+          "prepare": 1048,
+          "clear": 1065
+        }
+      ],
+      "deployed": false,
+      "reviewed": false,
+      "findings": 7
+    }
+  },
+  "stripe": {
+    "main": {
+      "file": "live-test-stripe-sandbox-2026-12-04.json",
+      "generatedAt": "2026-12-04T18:34:36.672Z",
+      "account": "acct_1Uevm88AiX7LMGy5",
+      "apiVersion": "2026-11-18.endive",
+      "runs": 3,
+      "checksPassed": 111,
+      "checksTotal": 111,
+      "paymentIntents": 57,
+      "enforcePaymentIntents": 15,
+      "deviations": 0,
+      "verdicts": 54,
+      "verifierLatencyMs": {
+        "n": 42,
+        "p50": 32,
+        "p95": 133.3,
+        "max": 201
+      },
+      "revokeToFirstRejectMs": [
+        10.7,
+        12.3,
+        10.8
+      ],
+      "revokeMaxMs": 12.3,
+      "concurrent": {
+        "orders": 5,
+        "chargedWithVerifier": [
+          2,
+          2,
+          2
+        ],
+        "chargedWithout": [
+          5,
+          5,
+          5
+        ]
+      },
+      "baseline": {
+        "B": {
+          "blocked": true,
+          "note": "shop-wide static limit 500 cent"
+        },
+        "C": {
+          "blocked": false,
+          "note": "category not visible to the payment"
+        },
+        "D": {
+          "blocked": false,
+          "note": "other merchant charges normally"
+        },
+        "F": {
+          "charged": 5,
+          "of": 5,
+          "blocked": false
+        },
+        "G": {
+          "blocked": false,
+          "note": "no principal-side revocation at the merchant"
+        }
+      },
+      "shadowWouldReject": [
+        3,
+        3,
+        3
+      ],
+      "signatures": {
+        "ok": 213,
+        "failed": 0
+      }
+    },
+    "v2": {
+      "file": "live-test-stripe-sandbox-2026-12-04-v2.json",
+      "generatedAt": "2026-12-04T18:53:29.010Z",
+      "account": "acct_1Uevm88AiX7LMGy5",
+      "apiVersion": "2026-11-18.endive",
+      "runs": 1,
+      "checksPassed": 45,
+      "checksTotal": 45,
+      "paymentIntents": 20,
+      "enforcePaymentIntents": 6,
+      "deviations": 0,
+      "verdicts": 21,
+      "verifierLatencyMs": {
+        "n": 17,
+        "p50": 28.8,
+        "p95": 113.9,
+        "p99": 113.9,
+        "max": 113.9
+      },
+      "revokeToFirstRejectMs": [
+        9.7
+      ],
+      "revokeMaxMs": 9.7,
+      "concurrent": {
+        "orders": 5,
+        "chargedWithVerifier": [
+          2
+        ],
+        "chargedWithout": [
+          5
+        ]
+      },
+      "baseline": {
+        "B": {
+          "blocked": true,
+          "note": "shop-wide static limit 500 cent"
+        },
+        "C": {
+          "blocked": false,
+          "note": "category not visible to the payment"
+        },
+        "D": {
+          "blocked": false,
+          "note": "other merchant charges normally"
+        },
+        "F": {
+          "charged": 5,
+          "of": 5,
+          "blocked": false
+        },
+        "G": {
+          "blocked": false,
+          "note": "no principal-side revocation at the merchant"
+        }
+      },
+      "shadowWouldReject": [
+        3
+      ],
+      "signatures": {
+        "ok": 87,
+        "failed": 0
+      }
+    },
+    "labeled": {
+      "file": "live-test-stripe-sandbox-2026-12-04-labeled.json",
+      "generatedAt": "2026-12-04T19:44:28.904Z",
+      "account": "acct_1Uevm88AiX7LMGy5",
+      "apiVersion": "2026-11-18.endive",
+      "runs": 1,
+      "checksPassed": 45,
+      "checksTotal": 45,
+      "paymentIntents": 20,
+      "enforcePaymentIntents": 6,
+      "deviations": 0,
+      "verdicts": 21,
+      "verifierLatencyMs": {
+        "n": 17,
+        "p50": 27.2,
+        "p95": 119.7,
+        "p99": 119.7,
+        "max": 119.7
+      },
+      "revokeToFirstRejectMs": [
+        10.4
+      ],
+      "revokeMaxMs": 10.4,
+      "concurrent": {
+        "orders": 5,
+        "chargedWithVerifier": [
+          2
+        ],
+        "chargedWithout": [
+          5
+        ]
+      },
+      "baseline": {
+        "B": {
+          "blocked": true,
+          "note": "shop-wide static limit 500 cent"
+        },
+        "C": {
+          "blocked": false,
+          "note": "category not visible to the payment"
+        },
+        "D": {
+          "blocked": false,
+          "note": "other merchant charges normally"
+        },
+        "F": {
+          "charged": 5,
+          "of": 5,
+          "blocked": false
+        },
+        "G": {
+          "blocked": false,
+          "note": "no principal-side revocation at the merchant"
+        }
+      },
+      "shadowWouldReject": [
+        3
+      ],
+      "signatures": {
+        "ok": 87,
+        "failed": 0
+      }
+    },
+    "reconciliation": {
+      "file": "stripe-reconciliation-2026-12-04.json",
+      "generatedAt": "2026-12-04T19:46:12.565Z",
+      "total": 97,
+      "inEvidenceFiles": 97,
+      "notInEvidence": 0,
+      "missingInAccount": 0,
+      "failed": 5
+    }
+  },
+  "latency": {
+    "file": "verifier-latency-2026-12-04.json",
+    "host": "local laptop, verifier + Postgres (embedded, localhost)",
+    "sequential": {
+      "n": 500,
+      "p50": 21.07,
+      "p95": 39.76,
+      "p99": 46.18,
+      "max": 49.74,
+      "mean": 24.56
+    },
+    "sameMandateConcurrent": {
+      "n": 200,
+      "p50": 47.22,
+      "p95": 385.07,
+      "p99": 784.99,
+      "max": 1106.29,
+      "mean": 103.12
+    },
+    "verifyPhase": {
+      "n": 500,
+      "p50": 11.24,
+      "p95": 16.21,
+      "p99": 19.55,
+      "max": 23.84,
+      "mean": 12.12
+    }
+  },
+  "violationCodes": 21,
+  "live": {
+    "stats": {
+      "mandates": 28,
+      "verdicts": 93,
+      "approved": 43,
+      "rejected": 22,
+      "test": 28,
+      "signatures": {
+        "unsigned": 63,
+        "revokedKey": 5,
+        "currentKey": 25,
+        "otherKey": 0
+      },
+      "service": "mandate-clearing",
+      "uptime": 2172.397986748
+    },
+    "pubkey": {
+      "current": "3nCR3VDT841qZsY42SdjX5Uz75as5C2Qe5mzCNeyyjEc",
+      "scheme": "ed25519",
+      "pubkey": "3nCR3VDT841qZsY42SdjX5Uz75as5C2Qe5mzCNeyyjEc",
+      "revoked": [
+        {
+          "pubkey": "G3ZYxY2AbWjESbhZMbuXmtGsxdiGL3EieWDm4LSZjpzG",
+          "compromisedSince": "2026-10-31T22:58:27Z",
+          "revokedAt": "2026-12-04T17:15:40Z",
+          "reason": "Secret key committed in docker-compose.yml (commit 25efbd3, public repo). See docs/SECURITY.md."
+        }
+      ]
+    },
+    "fetchedAt": "2026-12-04T19:58:53.548Z"
+  },
+  "evidenceFiles": [
+    {
+      "file": "docs/SECURITY.md",
+      "date": "2026-12-04",
+      "sha256": "6f60cc2951ee1100cd65e64b2bb4d3378d3f63f4cd2a0e1dd1602ac04631629d",
+      "bytes": 6469,
+      "superseded": false
+    },
+    {
+      "file": "docs/live-test-devnet-2026-11-06.json",
+      "date": "2026-11-06",
+      "sha256": "e20f39d98973c85cd18c1a26e0b3c857c0bf594e805d369c8390fa6240c894ff",
+      "bytes": 5460,
+      "superseded": true
+    },
+    {
+      "file": "docs/live-test-devnet-2026-11-06.md",
+      "date": "2026-12-04",
+      "sha256": "bc3e556a6c151598703b0a185b42cb01df4d99b46aa19a47c9fc4a76f1999ce1",
+      "bytes": 5174,
+      "superseded": true
+    },
+    {
+      "file": "docs/live-test-stripe-sandbox-2026-12-04-labeled.json",
+      "date": "2026-12-04",
+      "sha256": "93f896c1a51625e3ebfc2af985fa6a496dfe1afae35f549d0044b64955097f71",
+      "bytes": 93700,
+      "superseded": false
+    },
+    {
+      "file": "docs/live-test-stripe-sandbox-2026-12-04-labeled.md",
+      "date": "2026-12-04",
+      "sha256": "12ece9756feadbf67504f224d2ebf7498712f4574a5da5a71c128c73ea6f8a1a",
+      "bytes": 12518,
+      "superseded": false
+    },
+    {
+      "file": "docs/live-test-stripe-sandbox-2026-12-04-v2.json",
+      "date": "2026-12-04",
+      "sha256": "513975d087cea2086e7cf2c202ff39cab2cfb10bc14775df46843071a089b056",
+      "bytes": 92431,
+      "superseded": false
+    },
+    {
+      "file": "docs/live-test-stripe-sandbox-2026-12-04-v2.md",
+      "date": "2026-12-04",
+      "sha256": "12cf15f9efe03451a3416a90426c7d685548ab370e75ff6730f225b8db32d17c",
+      "bytes": 12477,
+      "superseded": false
+    },
+    {
+      "file": "docs/live-test-stripe-sandbox-2026-12-04.json",
+      "date": "2026-12-04",
+      "sha256": "8716e0f5953f6641ef9906d5d3a063b83ac040f407fd4c9edde6e028f86b093d",
+      "bytes": 204125,
+      "superseded": false
+    },
+    {
+      "file": "docs/live-test-stripe-sandbox-2026-12-04.md",
+      "date": "2026-12-04",
+      "sha256": "57db15313776228b66a27a8b5304a01d52ef6892045c7873ba6fc5bbad49cfbe",
+      "bytes": 16326,
+      "superseded": false
+    },
+    {
+      "file": "docs/stripe-agentic-notes.md",
+      "date": "2026-12-04",
+      "sha256": "fd334607d390a9372d533d4fd00bef55548454f9ec14e2d820a0667746f0a2e7",
+      "bytes": 4709,
+      "superseded": false
+    },
+    {
+      "file": "docs/stripe-export-labeled.csv",
+      "date": "2026-12-04",
+      "sha256": "71b4fa6713d6b913764921707f57de6d51e4ec73a7f55ba820b7238f0b8ffaa0",
+      "bytes": 3811,
+      "superseded": false
+    },
+    {
+      "file": "docs/stripe-planner-2026-12-04.md",
+      "date": "2026-12-04",
+      "sha256": "02842e75671fb87e7ea6c8b75819db2be15a5290079106472aaaf9ff295c813d",
+      "bytes": 2552,
+      "superseded": false
+    },
+    {
+      "file": "docs/stripe-reconciliation-2026-12-04.json",
+      "date": "2026-12-04",
+      "sha256": "ead569df4ab4f6ce59f7b4125c29b2ee8a0c9b2a8789002b7156f9d467dec64f",
+      "bytes": 35536,
+      "superseded": false
+    },
+    {
+      "file": "docs/stripe-reject-proof-labeled.csv",
+      "date": "2026-12-04",
+      "sha256": "ba2a8ef540c825d0523650b8c395a6c032280ad368647d47d88f5b8f46c51f0c",
+      "bytes": 2007,
+      "superseded": false
+    },
+    {
+      "file": "docs/verifier-latency-2026-12-04.json",
+      "date": "2026-12-04",
+      "sha256": "2651346a2e04a6ace1b4edd79b2e9118588c4e440ba3739706390b8df8ddb373",
+      "bytes": 5013,
+      "superseded": false
+    },
+    {
+      "file": "docs/verifier-latency-2026-12-04.md",
+      "date": "2026-12-04",
+      "sha256": "add8ec0bfd58ff51a9ca3ac36d2e4bc56621ed6a90762057a057e1963bb04d73",
+      "bytes": 2022,
+      "superseded": false
+    }
+  ]
+}
