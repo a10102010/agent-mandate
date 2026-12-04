@@ -157,6 +157,52 @@ app.post('/pay', async (req, res) => {
   res.json({ receipt });
 });
 
+// ── Public live demo (north7.ai/mandate.html#demo) ──
+// Carts for the demo are signed here, server-side, with the demo merchants' keys
+// (registered in the verifier's merchant registry). No merchant key in the browser.
+// demo.fivefield is the only merchant a demo mandate may allow; demo-other.fivefield
+// exists for the "wrong merchant" case.
+const DEMO_KEYS: Record<string, KeyPair | null> = {
+  'demo.fivefield': loadKey(process.env.DEMO_MERCHANT_SECRET_KEY),
+  'demo-other.fivefield': loadKey(process.env.DEMO_OTHER_MERCHANT_SECRET_KEY),
+};
+function loadKey(b58?: string): KeyPair | null {
+  if (!b58) return null;
+  const kp = nacl.sign.keyPair.fromSecretKey(bs58.decode(b58));
+  return { scheme: 'ed25519', pubkey: bs58.encode(kp.publicKey), secretKey: kp.secretKey } as KeyPair;
+}
+const DEMO_CATEGORIES = new Set(['api_credits', 'hardware']);
+const demoWindows = new Map<string, { start: number; count: number }>();
+function demoLimited(ip: string): boolean {
+  const now = Date.now(); const w = demoWindows.get(ip);
+  if (!w || now - w.start >= 60_000) { demoWindows.set(ip, { start: now, count: 1 }); if (demoWindows.size > 10_000) demoWindows.clear(); return false; }
+  return ++w.count > Number(process.env.DEMO_RATE_PER_MINUTE ?? 30);
+}
+
+app.get('/demo/merchants', (_req, res) => {
+  res.json(Object.fromEntries(Object.entries(DEMO_KEYS).map(([id, kp]) => [id, kp?.pubkey ?? null])));
+});
+
+app.post('/demo/cart', async (req, res) => {
+  const ip = String(req.headers['x-real-ip'] ?? req.socket.remoteAddress ?? 'unknown');
+  if (demoLimited(ip)) return res.status(429).json({ error: 'DEMO_RATE_LIMITED' });
+  const { merchant, category, amount } = (req.body ?? {}) as { merchant?: string; category?: string; amount?: number };
+  const kp = merchant ? DEMO_KEYS[merchant] : undefined;
+  if (kp === undefined) return res.status(400).json({ error: 'merchant must be demo.fivefield or demo-other.fivefield' });
+  if (kp === null) return res.status(503).json({ error: 'demo merchant key not configured' });
+  if (!category || !DEMO_CATEGORIES.has(category)) return res.status(400).json({ error: 'category must be api_credits or hardware' });
+  if (!Number.isSafeInteger(amount) || (amount as number) < 1 || (amount as number) > 100_000) return res.status(400).json({ error: 'amount must be an integer 1..100000 (minor units)' });
+  const order: Order = {
+    orderId: `demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    merchant: merchant as string,
+    currency: 'EUR',
+    items: [{ sku: category === 'hardware' ? 'usb-key' : 'credits', category, unitPrice: amount as number, qty: 1 }],
+    total: amount as number,
+    createdAt: Math.floor(Date.now() / 1000),
+  };
+  res.json({ signedOrder: await signCart(order, kp) });
+});
+
 app.get('/merchant/pubkey', (_req, res) => {
   res.json({ scheme: getMerchantKey().scheme, pubkey: getMerchantKey().pubkey });
 });

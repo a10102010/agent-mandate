@@ -15,6 +15,7 @@ import { PgStore } from './pg-store.js';
 import { PreloadedNonceRegistry } from './pg-nonce.js';
 import { mandateMiddleware } from './middleware.js';
 import { readFileSync } from 'node:fs';
+import { isDemoRequest, demoPolicyError, demoRateLimited } from './demo-policy.js';
 
 /** Keys that must never sign again (public list, see docs/SECURITY.md). */
 export interface RevokedKey { pubkey: string; compromisedSince: string; revokedAt: string; reason?: string }
@@ -57,12 +58,21 @@ app.post('/verify', async (req, res) => {
 
     const now = Math.floor(Date.now() / 1000);
 
+    // Public live demo: extra policy, own rate limit, verdict stored as test
+    const demo = isDemoRequest(signedMandate, signedOrder);
+    if (demo) {
+      const ip = String(req.headers['x-real-ip'] ?? req.socket.remoteAddress ?? 'unknown');
+      if (demoRateLimited(ip)) return res.status(429).json({ error: 'DEMO_RATE_LIMITED', detail: 'Too many demo requests from this IP, try again in a minute' });
+      const policyError = demoPolicyError(signedMandate, now);
+      if (policyError) return res.status(400).json({ error: 'DEMO_POLICY', detail: policyError });
+    }
+
     // Try Postgres (atomic verifyAndRecord)
     try {
       const { verdictId, result, verdictSignature, verifierPubkey, verdictTs, timings } = await store.verifyAndRecord(
-        signedMandate, signedOrder, signedAttestation, now,
+        signedMandate, signedOrder, signedAttestation, now, { test: demo },
       );
-      return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey, verdictTs, timings: timings && { ...timings, handler: Math.round((performance.now() - tHandler) * 100) / 100 } });
+      return res.status(result.decision === 'APPROVE' ? 200 : 402).json({ verdictId, ...result, verdictSignature, verifierPubkey, verdictTs, ...(demo ? { test: true } : {}), timings: timings && { ...timings, handler: Math.round((performance.now() - tHandler) * 100) / 100 } });
     } catch (dbErr) {
       // Postgres unreachable: fail closed unless the explicit DEV flag is set.
       if (!inMemoryFallbackAllowed()) {

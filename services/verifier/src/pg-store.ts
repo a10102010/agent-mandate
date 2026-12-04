@@ -66,8 +66,8 @@ function signVerdict(result: VerifyResult, ts: string, verifierKp: { secretKey: 
   return signatureToBase58(sig);
 }
 
-const INSERT_VERDICT = `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey, verdict_ts, wildcard)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`;
+const INSERT_VERDICT = `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey, verdict_ts, wildcard, test)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`;
 
 export class PgStore {
   pool: Pool;
@@ -79,6 +79,7 @@ export class PgStore {
     result: VerifyResult,
     traceHash: string,
     agentPubkey: string,
+    test = false,
   ): Promise<{ verdictId: number; verdictSignature?: string; verdictTs: string; signMs: number }> {
     const ts = new Date().toISOString();
     const t0 = performance.now();
@@ -87,7 +88,7 @@ export class PgStore {
     const res = await q.query(INSERT_VERDICT, [
       result.mandateHash, result.orderHash, result.attestationHash, traceHash, result.decision, result.liability,
       JSON.stringify(result.violations), result.remainingBudget, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null, ts,
-      result.wildcard ? JSON.stringify(result.wildcard) : null,
+      result.wildcard ? JSON.stringify(result.wildcard) : null, test,
     ]);
     return { verdictId: res.rows[0].id, verdictSignature: verdictSig ?? undefined, verdictTs: ts, signMs };
   }
@@ -105,7 +106,10 @@ export class PgStore {
     signedOrder: SignedOrder,
     signedAttestation: SignedAttestation,
     now: number,
+    /** test: mark the verdict as a test/demo verdict (excluded from public counts) */
+    opts: { test?: boolean } = {},
   ): Promise<VerifyAndRecordResult> {
+    const test = opts.test === true;
     const mandateId = signedMandate.mandate.mandateId;
     const attestationHash = signedAttestation.attestationHash;
     const agentPubkey = signedAttestation.attestation.agentPubkey;
@@ -131,7 +135,7 @@ export class PgStore {
           violations: [{ code: 'MANDATE_REVOKED', detail: `Mandate revoked at ${ledgerRes.rows[0].revoked_at.toISOString()}` }],
           mandateHash: signedMandate.mandateHash, orderHash: '', attestationHash, remainingBudget: 0,
         };
-        const v = await this.insertVerdict(client, revokeResult, traceHash, agentPubkey);
+        const v = await this.insertVerdict(client, revokeResult, traceHash, agentPubkey, test);
         await client.query('COMMIT');
         return { ...v, result: revokeResult, verifierPubkey: this.verifierKp?.pubkey };
       }
@@ -146,7 +150,7 @@ export class PgStore {
       const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys });
       const tVerified = performance.now();
 
-      const v = await this.insertVerdict(client, result, traceHash, agentPubkey);
+      const v = await this.insertVerdict(client, result, traceHash, agentPubkey, test);
 
       if (result.decision === 'APPROVE') {
         await client.query('UPDATE ledger SET spent = spent + $2, orders = orders + 1 WHERE mandate_id = $1', [mandateId, signedOrder.total]);
@@ -175,7 +179,7 @@ export class PgStore {
           violations: [{ code: 'ATTESTATION_REPLAYED', detail: 'Concurrent replay detected by nonce constraint' }],
           mandateHash: signedMandate.mandateHash, orderHash: '', attestationHash, remainingBudget: 0,
         };
-        const v = await this.insertVerdict(this.pool, replayResult, traceHash, agentPubkey);
+        const v = await this.insertVerdict(this.pool, replayResult, traceHash, agentPubkey, test);
         return { ...v, result: replayResult, verifierPubkey: this.verifierKp?.pubkey };
       }
       throw err;
