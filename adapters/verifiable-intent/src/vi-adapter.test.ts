@@ -165,7 +165,7 @@ describe('VI adapter: fromVIRecord', () => {
       disputeWindowSec: 604800,
     });
 
-    assert.equal(result.mandate.version, '1');
+    assert.equal(result.mandate.version, '2');
     assert.equal(result.mandate.agent.id, 'vi-agent');
     assert.equal(result.mandate.agent.scheme, 'es256');
     assert.equal(result.mandate.constraints.currency, 'EUR');

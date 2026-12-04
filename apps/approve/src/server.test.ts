@@ -8,7 +8,7 @@ describe('approve: decodeMandateRequest', () => {
     const req = {
       mandateId: 'test-001',
       agent: { id: 'agent-1', scheme: 'ed25519' as const, pubkey: 'fakepubkey' },
-      constraints: { currency: 'EUR', maxTotal: 10000, merchants: ['shop-a'] },
+      constraints: { currency: 'EUR', maxTotal: 10000, merchants: ['shop-a'], categories: ['*'] },
       validHours: 24,
     };
     const b64 = encodeMandateRequest(req);
@@ -16,6 +16,16 @@ describe('approve: decodeMandateRequest', () => {
     assert.equal(decoded.mandateId, 'test-001');
     assert.equal(decoded.agent.id, 'agent-1');
     assert.equal(decoded.constraints.maxTotal, 10000);
+  });
+
+  it('schema v2: empty list or "*" mixed with entries → rejected; "*" alone → accepted', () => {
+    const base = { mandateId: 'v2', agent: { id: 'a', scheme: 'ed25519' as const, pubkey: 'k' }, validHours: 1 };
+    const enc = (constraints: any) => encodeMandateRequest({ ...base, constraints: { currency: 'EUR', maxTotal: 100, ...constraints } });
+    assert.throws(() => decodeMandateRequest(enc({ merchants: [], categories: ['x'] })), /merchants must not be empty/);
+    assert.throws(() => decodeMandateRequest(enc({ merchants: ['m'], categories: [] })), /categories must not be empty/);
+    assert.throws(() => decodeMandateRequest(enc({ merchants: ['m'] })), /categories is required/);
+    assert.throws(() => decodeMandateRequest(enc({ merchants: ['*', 'm'], categories: ['x'] })), /only entry/);
+    assert.equal(decodeMandateRequest(enc({ merchants: ['*'], categories: ['*'] })).constraints.merchants![0], '*');
   });
 
   it('rejects missing required fields', () => {
@@ -57,6 +67,7 @@ describe('approve: POST /approve signs mandate', () => {
       assert.equal(data.signedMandate.mandate.constraints.maxTotal, 5000);
       assert.ok(data.signedMandate.signature, 'should have signature');
       assert.ok(data.signedMandate.mandateHash, 'should have mandateHash');
+      assert.equal(data.signedMandate.mandate.version, '2');
 
       // Verify signature is valid
       const valid = await verifyMandateSignature(data.signedMandate);

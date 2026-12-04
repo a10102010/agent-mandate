@@ -31,7 +31,8 @@ export interface Policy {
 }
 
 export interface Mandate {
-  version: '1';
+  /** '2' = current schema (non-empty merchants/categories, '*' wildcard); '1' = legacy */
+  version: '1' | '2';
   mandateId: string;
   principal: Principal;
   agent: Agent;
@@ -98,10 +99,12 @@ export type Liability = 'PRINCIPAL' | 'AGENT_PROVIDER' | 'NONE';
 
 export type ViolationCode =
   | 'MANDATE_SIG_INVALID'
+  | 'MANDATE_INVALID'
   | 'ATTESTATION_SIG_INVALID'
   | 'ATTESTATION_AGENT_MISMATCH'
   | 'ATTESTATION_HASH_MISMATCH'
   | 'CART_SIG_INVALID'
+  | 'MERCHANT_KEY_MISMATCH'
   | 'ATTESTATION_REPLAYED'
   | 'MANDATE_EXPIRED'
   | 'MANDATE_NOT_YET_VALID'
@@ -135,4 +138,6 @@ export interface VerifyResult {
   orderHash: string;
   attestationHash: string;
   remainingBudget: number;
+  /** v2 mandates only: which allowlists are the wildcard "*" (any). Part of the signed verdict. */
+  wildcard?: { merchant: boolean; category: boolean };
 }

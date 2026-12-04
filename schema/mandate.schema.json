@@ -6,8 +6,11 @@
   "type": "object",
   "properties": {
     "version": {
-      "const": "1",
-      "description": "Schema version"
+      "enum": [
+        "1",
+        "2"
+      ],
+      "description": "Schema version. '2' (current): merchants and categories required, non-empty; '*' (alone) = any. '1' (legacy): lists optional, empty = any; still accepted so existing signatures stay valid."
     },
     "mandateId": {
       "type": "string",
@@ -18,7 +21,10 @@
       "type": "object",
       "properties": {
         "scheme": {
-          "enum": ["ed25519", "es256"],
+          "enum": [
+            "ed25519",
+            "es256"
+          ],
           "description": "Cryptographic scheme used by the principal"
         },
         "pubkey": {
@@ -27,7 +33,10 @@
           "description": "Base58-encoded public key of the principal"
         }
       },
-      "required": ["scheme", "pubkey"],
+      "required": [
+        "scheme",
+        "pubkey"
+      ],
       "additionalProperties": false
     },
     "agent": {
@@ -39,7 +48,10 @@
           "description": "Agent identifier"
         },
         "scheme": {
-          "enum": ["ed25519", "es256"],
+          "enum": [
+            "ed25519",
+            "es256"
+          ],
           "description": "Cryptographic scheme used by the agent"
         },
         "pubkey": {
@@ -48,7 +60,11 @@
           "description": "Base58-encoded public key of the agent"
         }
       },
-      "required": ["id", "scheme", "pubkey"],
+      "required": [
+        "id",
+        "scheme",
+        "pubkey"
+      ],
       "additionalProperties": false
     },
     "constraints": {
@@ -86,21 +102,30 @@
         },
         "categories": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "Allowlist of permitted categories (empty = all allowed)"
+          "items": {
+            "type": "string"
+          },
+          "description": "Allowlist of permitted categories. v2: required, minItems 1, or exactly [\"*\"] for any. v1: optional, empty = all allowed."
         },
         "merchants": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "Allowlist of permitted merchants (empty = all allowed)"
+          "items": {
+            "type": "string"
+          },
+          "description": "Allowlist of permitted merchants. v2: required, minItems 1, or exactly [\"*\"] for any. v1: optional, empty = all allowed."
         },
         "skus": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "Allowlist of permitted SKUs"
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional allowlist of permitted SKUs (absent = unrestricted). If present: minItems 1, no wildcard."
         }
       },
-      "required": ["currency", "maxTotal"],
+      "required": [
+        "currency",
+        "maxTotal"
+      ],
       "additionalProperties": false
     },
     "validFrom": {
@@ -131,7 +156,10 @@
           "description": "Dispute window in seconds"
         }
       },
-      "required": ["liabilityModel", "disputeWindowSec"],
+      "required": [
+        "liabilityModel",
+        "disputeWindowSec"
+      ],
       "additionalProperties": false
     }
   },
@@ -146,5 +174,72 @@
     "nonce",
     "policy"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "scopeListV2": {
+      "oneOf": [
+        {
+          "const": [
+            "*"
+          ],
+          "description": "wildcard: any"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "const": "*"
+            }
+          },
+          "description": "explicit allowlist; '*' may not be mixed with entries"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "2"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "constraints": {
+            "required": [
+              "merchants",
+              "categories"
+            ],
+            "properties": {
+              "merchants": {
+                "$ref": "#/$defs/scopeListV2"
+              },
+              "categories": {
+                "$ref": "#/$defs/scopeListV2"
+              },
+              "skus": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "not": {
+                    "const": "*"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

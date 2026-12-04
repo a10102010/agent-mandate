@@ -10,6 +10,13 @@ Keys are recursively sorted, no whitespace, only safe integers, undefined fields
 Any change to canonicalization logic breaks ALL existing signatures.
 Never modify the canonical format without a version bump.
 
+Mandate schema versions: `version: "2"` (current) requires non-empty `merchants` and
+`categories`; `["*"]` alone means any; empty lists or `"*"` mixed with entries are invalid
+(`MANDATE_INVALID`, liability NONE). `version: "1"` mandates keep their legacy semantics
+(absent/empty = any) so existing signatures stay valid; canonicalization is unchanged.
+Verdicts of v2 mandates carry `wildcard: { merchant, category }` in the signed payload;
+v1 verdicts omit it, so their signed bytes are unchanged.
+
 ## Invariant 2: Prompt only as hash, never checked as rule
 
 The agent's prompt/transcript is included only as `traceHash` (SHA-256).
@@ -20,6 +27,7 @@ Reason: prompts are unbounded natural language; checking them would require an L
 ## Invariant 3: verifyOrder stays pure
 
 `verifyOrder` is a pure function: no I/O, no network calls, no file access, no database queries.
+The merchant registry lookup happens outside; the active keys are passed in as `merchantKeys`.
 Time comes only from the `now` parameter.
 State comes only from the `state` and `nonceRegistry` parameters.
 This guarantees deterministic, reproducible verification across all environments.
@@ -46,14 +54,15 @@ Note: The 20 localnet tests ran with elevated TX-size limits. All 3 Devnet runs 
 | Condition | Decision | Liability |
 |---|---|---|
 | Mandate signature invalid | REJECT | NONE (never debit) |
-| Agent mismatch, attestation invalid, hash mismatch, replay | REJECT | AGENT_PROVIDER |
+| Agent mismatch, attestation invalid, hash mismatch, merchant key not registered, replay | REJECT | AGENT_PROVIDER |
 | Order outside constraints (merchant, category, amount, budget, qty, time, count) | REJECT | AGENT_PROVIDER |
 | Order inside constraints, all checks pass | APPROVE | PRINCIPAL |
 | Wrong goods delivered | Not in verifier scope | Merchant (downstream dispute) |
 
 The verifier MUST check in this exact order:
 1. Mandate signature (fail → NONE)
-2. Attestation (signature, agent match, hash match, cart signature, replay) (fail → AGENT_PROVIDER)
+1b. Mandate structure: known version, v2 allowlist rules (fail → MANDATE_INVALID, NONE)
+2. Attestation (signature, agent match, hash match, cart signature, merchant key registered for order.merchant → MERCHANT_KEY_MISMATCH, replay) (fail → AGENT_PROVIDER)
 3. Time window (fail → AGENT_PROVIDER)
 4. Order integrity — sum, currency (fail → AGENT_PROVIDER)
 5. Scope — merchant, category, SKU, quantity, item price, per-order limit, budget, order count (fail → AGENT_PROVIDER)

@@ -84,13 +84,20 @@ async function doBuy(mandate: SignedMandate, sku: string, qty: number, evil?: bo
 }
 
 describe('E2E: mandate clearing flow', () => {
-  before(() => {
+  before(async () => {
     approveServer = approveApp.listen(0);
     verifierServer = verifierApp.listen(0);
     shopServer = shopApp.listen(0);
     approvePort = (approveServer.address() as any).port;
     verifierPort = (verifierServer.address() as any).port;
     shopPort = (shopServer.address() as any).port;
+    // Merchant binding: register the shop's cart key for north7.ai
+    process.env.ADMIN_API_KEY = process.env.ADMIN_API_KEY ?? 'e2e-admin';
+    const reg = await fetch(`http://127.0.0.1:${verifierPort}/merchants`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': process.env.ADMIN_API_KEY },
+      body: JSON.stringify({ merchantId: 'north7.ai', pubkey: merchantKp.pubkey }),
+    });
+    assert.equal(reg.status, 200);
   });
 
   after(() => { approveServer.close(); verifierServer.close(); shopServer.close(); });

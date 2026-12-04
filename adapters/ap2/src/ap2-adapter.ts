@@ -376,14 +376,19 @@ export function fromAP2IntentMandate(input: {
     );
   }
 
-  // AP2 has no category allowlist or maxPerItem
-  // categories: [] means all allowed (same semantics as absence)
-  // maxPerItem: undefined (omitted)
-  // These are logged as warnings only if the source had other constraint types
-  warnings.push('FIELD_NOT_EXPRESSIBLE: AP2 has no category allowlist (categories will be empty = all allowed)');
+  // AP2 has no category allowlist or maxPerItem. Schema v2 has no "empty = all":
+  // an unrestricted list is the explicit wildcard ["*"], visible to the principal.
+  if (!constraints.categories?.length) {
+    constraints.categories = ['*'];
+    warnings.push('FIELD_NOT_EXPRESSIBLE: AP2 has no category allowlist (categories set to wildcard "*")');
+  }
+  if (!constraints.merchants?.length) {
+    constraints.merchants = ['*'];
+    warnings.push('WILDCARD_MERCHANT: AP2 mandate has no payee restriction (merchants set to wildcard "*")');
+  }
 
   const mandate: Mandate = {
-    version: '1',
+    version: '2',
     mandateId: `ap2-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     principal: {
       scheme: 'es256',

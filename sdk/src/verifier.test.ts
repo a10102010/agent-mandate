@@ -112,7 +112,8 @@ describe('verifier: APPROVE (happy path)', () => {
     delete (mandateData.constraints as Record<string, unknown>).merchants;
     delete (mandateData.constraints as Record<string, unknown>).skus;
 
-    const signedMandate = await issueMandate({ mandate: mandateData, principalKeyPair: principalKp });
+    // v1 (legacy): no allowlists = unrestricted. Under v2 this mandate would be invalid.
+    const signedMandate = await issueMandate({ mandate: mandateData, principalKeyPair: principalKp, version: '1' });
     const order = defaultOrder();
     // Change merchant to anything since no allowlist
     order.merchant = 'any-shop';
@@ -825,5 +826,106 @@ describe('verifier: cart manipulation detection', () => {
     assert.ok(result.violations.some(v =>
       v.code === 'CART_SIG_INVALID' || v.code === 'ATTESTATION_HASH_MISMATCH'
     ));
+  });
+});
+
+describe('verifier: merchant binding (merchantKeys)', () => {
+  beforeEach(setup);
+
+  it('rejects a cart signed by a foreign key claiming the merchant → MERCHANT_KEY_MISMATCH, AGENT_PROVIDER', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    // merchantKp signed the cart, but the registry only knows another key for shop-A
+    const registered = generateEd25519KeyPair().pubkey;
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys: [registered] });
+    assert.equal(result.decision, 'REJECT');
+    assert.equal(result.liability, 'AGENT_PROVIDER');
+    assert.ok(result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
+  });
+
+  it('approves when the cart key is registered for the merchant', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys: [generateEd25519KeyPair().pubkey, merchantKp.pubkey] });
+    assert.equal(result.decision, 'APPROVE');
+  });
+
+  it('empty registry list rejects every cart', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys: [] });
+    assert.ok(result.violations.some(v => v.code === 'MERCHANT_KEY_MISMATCH'));
+  });
+
+  it('omitted merchantKeys skips the check (backwards compatible)', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup();
+    const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+    assert.equal(result.decision, 'APPROVE');
+  });
+});
+
+describe('schema v2: allowlists and wildcard', () => {
+  beforeEach(setup);
+  const v2 = (constraints: Partial<Mandate['constraints']>) => ({ ...defaultMandateData(), constraints: { ...defaultMandateData().constraints, ...constraints } });
+
+  it('issueMandate defaults to version 2', async () => {
+    const m = await issueMandate({ mandate: defaultMandateData(), principalKeyPair: principalKp });
+    assert.equal(m.mandate.version, '2');
+  });
+
+  it('empty merchants or categories list → issueMandate throws', async () => {
+    await assert.rejects(issueMandate({ mandate: v2({ merchants: [] }), principalKeyPair: principalKp }), /merchants must not be empty/);
+    await assert.rejects(issueMandate({ mandate: v2({ categories: [] }), principalKeyPair: principalKp }), /categories must not be empty/);
+  });
+
+  it('missing merchants in v2 → issueMandate throws', async () => {
+    const d = defaultMandateData(); const { merchants, ...rest } = d.constraints; void merchants;
+    await assert.rejects(issueMandate({ mandate: { ...d, constraints: rest as any }, principalKeyPair: principalKp }), /merchants is required/);
+  });
+
+  it('"*" mixed with another entry → issueMandate throws', async () => {
+    await assert.rejects(issueMandate({ mandate: v2({ categories: ['*', 'books'] }), principalKeyPair: principalKp }), /must be the only entry/);
+  });
+
+  it('a signed v2 mandate with an empty list (bypassing the SDK) → REJECT MANDATE_INVALID, liability NONE', async () => {
+    const mandate = { ...v2({ categories: [] }), version: '2' as const, nonce: 'n'.repeat(32) };
+    const sig = signEd25519(new TextEncoder().encode(canonicalize(mandate)), principalKp.secretKey);
+    const signedMandate = { mandate, signature: signatureToBase58(sig), mandateHash: hashCanonicalHex(mandate) };
+    const { signedOrder, signedAttestation } = await fullSetup();
+    const r = verifyOrder({ signedMandate, order: signedOrder, signedAttestation: { ...signedAttestation }, state, nonceRegistry, now });
+    assert.equal(r.decision, 'REJECT');
+    assert.equal(r.liability, 'NONE');
+    assert.deepEqual(r.violations.map(v => v.code), ['MANDATE_INVALID']);
+    assert.equal(r.wildcard, undefined);
+  });
+
+  it('"*" categories → any category approved, verdict reports wildcard.category', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup({ constraints: { ...defaultMandateData().constraints, categories: ['*'] } }, { items: [{ sku: 'ITEM-1', category: 'garden-tools', unitPrice: 1500, qty: 2 }] });
+    const r = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+    assert.equal(r.decision, 'APPROVE');
+    assert.deepEqual(r.wildcard, { merchant: false, category: true });
+  });
+
+  it('"*" merchants → any merchant approved, verdict reports wildcard.merchant', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup({ constraints: { ...defaultMandateData().constraints, merchants: ['*'] } }, { merchant: 'shop-Z' });
+    const r = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+    assert.equal(r.decision, 'APPROVE');
+    assert.deepEqual(r.wildcard, { merchant: true, category: false });
+  });
+
+  it('v2 without wildcard still enforces the lists; verdict reports no wildcard', async () => {
+    const { signedMandate, signedOrder, signedAttestation } = await fullSetup({}, { merchant: 'shop-Z' });
+    const r = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+    assert.ok(r.violations.some(v => v.code === 'MERCHANT_NOT_ALLOWED'));
+    assert.deepEqual(r.wildcard, { merchant: false, category: false });
+  });
+
+  it('legacy v1 mandate (old signature) still verifies with v1 semantics, no wildcard field', async () => {
+    const d = defaultMandateData(); const { categories, ...rest } = d.constraints; void categories;
+    const signedMandate = await issueMandate({ mandate: { ...d, constraints: rest as any }, principalKeyPair: principalKp, version: '1' });
+    const order = { ...defaultOrder(), items: [{ sku: 'ITEM-1', category: 'anything', unitPrice: 1500, qty: 2 }] };
+    const signedOrder = await signCart(order, merchantKp);
+    const signedAttestation = await attestOrder({ agentKeyPair: agentKp, agentId: 'test-agent', modelVersion: 'test-v1', mandateHash: signedMandate.mandateHash, order, traceHash: hashCanonicalHex({ t: 1 }), timestamp: now });
+    const r = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+    assert.equal(r.decision, 'APPROVE');
+    assert.equal(r.wildcard, undefined);
+    assert.equal(signedMandate.mandate.version, '1');
   });
 });

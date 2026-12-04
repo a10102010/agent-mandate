@@ -1,0 +1,84 @@
+{
+  "note": "Stripe test mode, test cards, no real money; verifier runs at the merchant, not at the issuer. Generated only — NOT submitted to Stripe.",
+  "dispute": {
+    "id": "du_1Uj1bV8AiX7LMGy5jY1i4LnX",
+    "reason": "fraudulent",
+    "amount": 200,
+    "currency": "eur",
+    "charge": "ch_3Uj1bU8AiX7LMGy51N0ggyTj",
+    "paymentIntent": "pi_3Uj1bU8AiX7LMGy51yobFSNm",
+    "status": "needs_response"
+  },
+  "mandate": {
+    "mandateId": "ff-2026-12-04-r1-d067f5-m4-dispute",
+    "mandateHash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+    "signature": "2SSf5784FwwVoDahh5vHTaLKEGfqkBdSYF8BDSFYyBK8SsbW4tV2RG7T5weJZti8kt6XuKbeAeqaBLLh5j6zu7NU",
+    "principalPubkey": "5F9BB95U4MV4iEadmVU9HaZnvNzZJgsn7BD1ghXRt2Qw",
+    "constraints": {
+      "currency": "EUR",
+      "maxTotal": 1000,
+      "maxPerOrder": 500,
+      "categories": [
+        "api_credits"
+      ],
+      "merchants": [
+        "north7.ai"
+      ]
+    },
+    "validFrom": 1796410328,
+    "validUntil": 1797015188
+  },
+  "order": {
+    "orderId": "ord-34694f7e22d1",
+    "merchant": "north7.ai",
+    "items": [
+      {
+        "sku": "credits-100",
+        "category": "api_credits",
+        "unitPrice": 100,
+        "qty": 2
+      }
+    ],
+    "total": 200,
+    "currency": "EUR",
+    "merchantPubkey": "AbzCvCsUBRd2DG9DGCn7zW5Gg8YxLbeA65YxJxEvZn29",
+    "cartSignature": "498DLjwks12MSS63cNZbZUggNyus4N9LxzLE993iM8F7yHeRCw33NGT7VoWo9AyVL2wHVg2rBi72GBpwg3DjxDGz"
+  },
+  "attestation": {
+    "attestation": {
+      "version": "1",
+      "agentId": "agent-1",
+      "agentPubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd",
+      "modelVersion": "stripe-sandbox-agent-v1",
+      "mandateHash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+      "orderHash": "64f379ecde5b31170fe24e4364b1517700edabb5a96d62ade607d87f40dbb592",
+      "cartHash": "64f379ecde5b31170fe24e4364b1517700edabb5a96d62ade607d87f40dbb592",
+      "traceHash": "4d0d9ae0b8757976c67f31633962d0b6640283a517eecacad23deca118294bb7",
+      "timestamp": 1796410388
+    },
+    "signature": "47ePZemChWHCeH1swSoDUh2rL3HgMnVt3tg71AmkcdtPUmE6x9DiUyNkomQuBW8ZuxftMLRKyVAxLKPUFdYR3EzK",
+    "attestationHash": "dc2f662f141031611ec80b5b95fde00fe9449204c3817203309e43eedf19cc84"
+  },
+  "verdict": {
+    "id": 825,
+    "mandate_hash": "d263436182508f1c259d4079bdff0847f7c14919b150452b2c852523e9c93ff6",
+    "order_hash": "64f379ecde5b31170fe24e4364b1517700edabb5a96d62ade607d87f40dbb592",
+    "attestation_hash": "dc2f662f141031611ec80b5b95fde00fe9449204c3817203309e43eedf19cc84",
+    "trace_hash": "4d0d9ae0b8757976c67f31633962d0b6640283a517eecacad23deca118294bb7",
+    "agent_pubkey": "9G4HGibDGxBLVFK4L6uvtkhzH14iGhX1YGkuvm63FDCd",
+    "decision": "APPROVE",
+    "liability": "PRINCIPAL",
+    "violations": [],
+    "remaining_budget": "800",
+    "verdict_signature": "59XgkwnhJ2gjasbfRL9KJMdcncNjPUE3zWdqdfGC4G1vyNub92FqKpWUyH3rssntLQY4QzGe9eGitGZMXJPFMkP6",
+    "verifier_pubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD",
+    "created_at": "2026-12-04T18:53:08.538Z",
+    "verdict_ts": "2026-12-04T18:53:08.553Z",
+    "test": false,
+    "wildcard": {
+      "category": false,
+      "merchant": false
+    },
+    "verifierPubkey": "57TGQ7afWNvkUny2PdxkxsdGxdPXWMsLApfMd5JsvAcD"
+  }
+}

@@ -22,6 +22,22 @@ export interface VerifyAndRecordResult {
   result: VerifyResult;
   verdictSignature?: string;
   verifierPubkey?: string;
+  /** ISO timestamp that is part of the signed verdict payload */
+  verdictTs?: string;
+  /** Phase timings in ms (not signed): connect, lockRead (BEGIN + ledger upsert + SELECT FOR UPDATE incl. lock wait),
+   *  read (nonce + merchant keys), verify (verifyOrder: all signature checks), sign (verdict signature), write (inserts/updates + COMMIT) */
+  timings?: { connect: number; lockRead: number; read: number; verify: number; sign: number; write: number; total: number };
+}
+
+export type ReleaseKind = 'RELEASE_PAYMENT_FAILED' | 'RELEASE_REFUND';
+
+export interface ReleaseResult {
+  verdictId: number;
+  mandateId: string;
+  kind: ReleaseKind;
+  released: number;      // amount released by this call (0 if idempotent repeat or nothing left)
+  idempotent: boolean;   // true if this (verdict, kind, ref) was already booked
+  spent: number;         // ledger.spent after the call
 }
 
 function loadVerifierKeyPair(): { secretKey: Uint8Array; pubkey: string } | null {
@@ -42,15 +58,39 @@ function signVerdict(result: VerifyResult, ts: string, verifierKp: { secretKey: 
     remainingBudget: result.remainingBudget,
     ts,
     violations: result.violations,
+    // v2 only; undefined for v1 → omitted by canonicalize, so v1 verdict bytes are unchanged
+    wildcard: result.wildcard,
   });
   const message = new TextEncoder().encode(payload);
   const sig = signEd25519(message, verifierKp.secretKey);
   return signatureToBase58(sig);
 }
 
+const INSERT_VERDICT = `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey, verdict_ts, wildcard)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`;
+
 export class PgStore {
   pool: Pool;
   private verifierKp = loadVerifierKeyPair();
+
+  /** Sign and insert a verdict row. Works with a transaction client or the pool. */
+  private async insertVerdict(
+    q: Pick<PoolClient, 'query'>,
+    result: VerifyResult,
+    traceHash: string,
+    agentPubkey: string,
+  ): Promise<{ verdictId: number; verdictSignature?: string; verdictTs: string; signMs: number }> {
+    const ts = new Date().toISOString();
+    const t0 = performance.now();
+    const verdictSig = this.verifierKp ? signVerdict(result, ts, this.verifierKp) : null;
+    const signMs = performance.now() - t0;
+    const res = await q.query(INSERT_VERDICT, [
+      result.mandateHash, result.orderHash, result.attestationHash, traceHash, result.decision, result.liability,
+      JSON.stringify(result.violations), result.remainingBudget, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null, ts,
+      result.wildcard ? JSON.stringify(result.wildcard) : null,
+    ]);
+    return { verdictId: res.rows[0].id, verdictSignature: verdictSig ?? undefined, verdictTs: ts, signMs };
+  }
 
   constructor(pool: Pool) {
     this.pool = pool;
@@ -72,7 +112,9 @@ export class PgStore {
     const traceHash = signedAttestation.attestation.traceHash;
     const principalPubkey = signedMandate.mandate.principal.pubkey;
 
+    const tStart = performance.now();
     const client: PoolClient = await this.pool.connect();
+    const tConnected = performance.now();
     try {
       await client.query('BEGIN');
       await client.query(
@@ -80,6 +122,7 @@ export class PgStore {
         [mandateId, principalPubkey],
       );
       const ledgerRes = await client.query('SELECT spent, orders, revoked_at FROM ledger WHERE mandate_id = $1 FOR UPDATE', [mandateId]);
+      const tLocked = performance.now();
 
       // Check revocation
       if (ledgerRes.rows[0].revoked_at) {
@@ -88,15 +131,9 @@ export class PgStore {
           violations: [{ code: 'MANDATE_REVOKED', detail: `Mandate revoked at ${ledgerRes.rows[0].revoked_at.toISOString()}` }],
           mandateHash: signedMandate.mandateHash, orderHash: '', attestationHash, remainingBudget: 0,
         };
-        const ts = new Date().toISOString();
-        const verdictSig = this.verifierKp ? signVerdict(revokeResult, ts, this.verifierKp) : null;
-        const verdictRes = await client.query(
-          `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-          [signedMandate.mandateHash, '', attestationHash, traceHash, 'REJECT', 'AGENT_PROVIDER', JSON.stringify(revokeResult.violations), 0, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null],
-        );
+        const v = await this.insertVerdict(client, revokeResult, traceHash, agentPubkey);
         await client.query('COMMIT');
-        return { verdictId: verdictRes.rows[0].id, result: revokeResult, verdictSignature: verdictSig ?? undefined, verifierPubkey: this.verifierKp?.pubkey };
+        return { ...v, result: revokeResult, verifierPubkey: this.verifierKp?.pubkey };
       }
 
       const state: VerifierState = { spent: Number(ledgerRes.rows[0].spent), orders: ledgerRes.rows[0].orders };
@@ -104,25 +141,31 @@ export class PgStore {
       const nonceRegistry = new PreloadedNonceRegistry();
       if (nonceRes.rowCount! > 0) nonceRegistry.load([attestationHash]);
 
-      const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now });
+      const merchantKeys = await this.activeMerchantKeys(client, signedOrder.merchant);
+      const tRead = performance.now();
+      const result = verifyOrder({ signedMandate, order: signedOrder, signedAttestation, state, nonceRegistry, now, merchantKeys });
+      const tVerified = performance.now();
 
-      const ts = new Date().toISOString();
-      const verdictSig = this.verifierKp ? signVerdict(result, ts, this.verifierKp) : null;
-
-      const verdictRes = await client.query(
-        `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-        [result.mandateHash, result.orderHash, attestationHash, traceHash, result.decision, result.liability, JSON.stringify(result.violations), result.remainingBudget, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null],
-      );
-      const verdictId = verdictRes.rows[0].id;
+      const v = await this.insertVerdict(client, result, traceHash, agentPubkey);
 
       if (result.decision === 'APPROVE') {
         await client.query('UPDATE ledger SET spent = spent + $2, orders = orders + 1 WHERE mandate_id = $1', [mandateId, signedOrder.total]);
+        await client.query(
+          "INSERT INTO ledger_entries (mandate_id, verdict_id, kind, amount, ref) VALUES ($1, $2, 'RESERVE', $3, '')",
+          [mandateId, v.verdictId, signedOrder.total],
+        );
         await client.query('INSERT INTO nonces (attestation_hash, mandate_id) VALUES ($1, $2)', [attestationHash, mandateId]);
       }
 
       await client.query('COMMIT');
-      return { verdictId, result, verdictSignature: verdictSig ?? undefined, verifierPubkey: this.verifierKp?.pubkey };
+      const tEnd = performance.now();
+      const r1 = (x: number) => Math.round(x * 100) / 100;
+      const timings = {
+        connect: r1(tConnected - tStart), lockRead: r1(tLocked - tConnected), read: r1(tRead - tLocked), verify: r1(tVerified - tRead),
+        sign: r1(v.signMs), write: r1(tEnd - tVerified - v.signMs), total: r1(tEnd - tStart),
+      };
+      const { signMs, ...vv } = v; void signMs;
+      return { ...vv, result, verifierPubkey: this.verifierKp?.pubkey, timings };
     } catch (err) {
       await client.query('ROLLBACK');
       const pgErr = err as { code?: string; constraint?: string };
@@ -132,19 +175,103 @@ export class PgStore {
           violations: [{ code: 'ATTESTATION_REPLAYED', detail: 'Concurrent replay detected by nonce constraint' }],
           mandateHash: signedMandate.mandateHash, orderHash: '', attestationHash, remainingBudget: 0,
         };
-        const ts = new Date().toISOString();
-        const verdictSig = this.verifierKp ? signVerdict(replayResult, ts, this.verifierKp) : null;
-        const verdictRes = await this.pool.query(
-          `INSERT INTO verdicts (mandate_hash, order_hash, attestation_hash, trace_hash, decision, liability, violations, remaining_budget, agent_pubkey, verdict_signature, verifier_pubkey)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-          [signedMandate.mandateHash, '', attestationHash, traceHash, 'REJECT', 'AGENT_PROVIDER', JSON.stringify(replayResult.violations), 0, agentPubkey, verdictSig, this.verifierKp?.pubkey ?? null],
-        );
-        return { verdictId: verdictRes.rows[0].id, result: replayResult, verdictSignature: verdictSig ?? undefined, verifierPubkey: this.verifierKp?.pubkey };
+        const v = await this.insertVerdict(this.pool, replayResult, traceHash, agentPubkey);
+        return { ...v, result: replayResult, verifierPubkey: this.verifierKp?.pubkey };
       }
       throw err;
     } finally {
       client.release();
     }
+  }
+
+  /**
+   * Release (part of) a reservation after the PSP did not collect the money:
+   * RELEASE_PAYMENT_FAILED (decline) or RELEASE_REFUND (refund). Append-only:
+   * writes a negative ledger_entries row and lowers ledger.spent in the same
+   * transaction. Idempotent per (verdictId, kind, ref). The total released for a
+   * verdict never exceeds its RESERVE amount.
+   */
+  async releaseReservation(verdictId: number, kind: ReleaseKind, ref: string, amount?: number): Promise<ReleaseResult> {
+    if (kind !== 'RELEASE_PAYMENT_FAILED' && kind !== 'RELEASE_REFUND') throw new Error('Invalid kind');
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const resv = await client.query(
+        "SELECT mandate_id, amount FROM ledger_entries WHERE verdict_id = $1 AND kind = 'RESERVE'", [verdictId]);
+      if (resv.rowCount === 0) throw new Error('No reservation for verdict');
+      const mandateId: string = resv.rows[0].mandate_id;
+      const reserved = Number(resv.rows[0].amount);
+      const led = await client.query('SELECT spent FROM ledger WHERE mandate_id = $1 FOR UPDATE', [mandateId]);
+
+      const dup = await client.query(
+        'SELECT 1 FROM ledger_entries WHERE verdict_id = $1 AND kind = $2 AND ref = $3', [verdictId, kind, ref]);
+      if (dup.rowCount! > 0) {
+        await client.query('COMMIT');
+        return { verdictId, mandateId, kind, released: 0, idempotent: true, spent: Number(led.rows[0].spent) };
+      }
+      const rel = await client.query(
+        "SELECT COALESCE(SUM(-amount), 0) AS released FROM ledger_entries WHERE verdict_id = $1 AND kind <> 'RESERVE'", [verdictId]);
+      const left = reserved - Number(rel.rows[0].released);
+      const want = amount === undefined ? left : Math.min(Math.max(0, Math.floor(amount)), left);
+      if (want <= 0) {
+        await client.query('COMMIT');
+        return { verdictId, mandateId, kind, released: 0, idempotent: false, spent: Number(led.rows[0].spent) };
+      }
+      await client.query(
+        'INSERT INTO ledger_entries (mandate_id, verdict_id, kind, amount, ref) VALUES ($1, $2, $3, $4, $5)',
+        [mandateId, verdictId, kind, -want, ref]);
+      const upd = await client.query('UPDATE ledger SET spent = spent - $2 WHERE mandate_id = $1 RETURNING spent', [mandateId, want]);
+      await client.query('COMMIT');
+      return { verdictId, mandateId, kind, released: want, idempotent: false, spent: Number(upd.rows[0].spent) };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async getLedger(mandateId: string): Promise<{ spent: number; orders: number; revokedAt: string | null; entries: Array<Record<string, unknown>>; entriesSum: number } | null> {
+    const l = await this.pool.query('SELECT spent, orders, revoked_at FROM ledger WHERE mandate_id = $1', [mandateId]);
+    if (l.rowCount === 0) return null;
+    const e = await this.pool.query(
+      'SELECT id, verdict_id, kind, amount, ref, created_at FROM ledger_entries WHERE mandate_id = $1 ORDER BY id', [mandateId]);
+    const entries = e.rows.map(r => ({ ...r, amount: Number(r.amount) }));
+    return {
+      spent: Number(l.rows[0].spent), orders: l.rows[0].orders,
+      revokedAt: l.rows[0].revoked_at ? l.rows[0].revoked_at.toISOString() : null,
+      entries, entriesSum: entries.reduce((s, r) => s + (r.amount as number), 0),
+    };
+  }
+
+  // ── Merchant registry ──
+
+  async activeMerchantKeys(q: Pick<PoolClient, 'query'>, merchantId: string): Promise<string[]> {
+    const r = await q.query('SELECT pubkey FROM merchants WHERE merchant_id = $1 AND revoked_at IS NULL', [merchantId]);
+    return r.rows.map(x => x.pubkey);
+  }
+
+  async addMerchantKey(merchantId: string, pubkey: string): Promise<{ merchantId: string; pubkey: string; addedAt: string; created: boolean }> {
+    const r = await this.pool.query(
+      `INSERT INTO merchants (merchant_id, pubkey) VALUES ($1, $2) ON CONFLICT (merchant_id, pubkey) DO NOTHING RETURNING added_at`,
+      [merchantId, pubkey]);
+    if (r.rowCount) return { merchantId, pubkey, addedAt: r.rows[0].added_at.toISOString(), created: true };
+    const e = await this.pool.query('SELECT added_at, revoked_at FROM merchants WHERE merchant_id = $1 AND pubkey = $2', [merchantId, pubkey]);
+    if (e.rows[0].revoked_at) throw new Error('Key was revoked; register a new key');
+    return { merchantId, pubkey, addedAt: e.rows[0].added_at.toISOString(), created: false };
+  }
+
+  async revokeMerchantKey(merchantId: string, pubkey: string): Promise<{ revokedAt: string }> {
+    const r = await this.pool.query(
+      'UPDATE merchants SET revoked_at = now() WHERE merchant_id = $1 AND pubkey = $2 AND revoked_at IS NULL RETURNING revoked_at',
+      [merchantId, pubkey]);
+    if (!r.rowCount) throw new Error('Merchant key not found or already revoked');
+    return { revokedAt: r.rows[0].revoked_at.toISOString() };
+  }
+
+  async listMerchantKeys(merchantId: string): Promise<Array<{ pubkey: string; addedAt: string; revokedAt: string | null }>> {
+    const r = await this.pool.query('SELECT pubkey, added_at, revoked_at FROM merchants WHERE merchant_id = $1 ORDER BY added_at', [merchantId]);
+    return r.rows.map(x => ({ pubkey: x.pubkey, addedAt: x.added_at.toISOString(), revokedAt: x.revoked_at ? x.revoked_at.toISOString() : null }));
   }
 
   async revokeMandate(mandateId: string, principalPubkey: string, signature: string, mandateHash: string, ts: number): Promise<{ revoked: boolean; revokedAt: string }> {
@@ -200,17 +327,40 @@ export class PgStore {
     return res.rowCount! > 0;
   }
 
-  async getStats(): Promise<{ mandates: number; verdicts: number; approved: number; rejected: number }> {
+  /**
+   * Public counts. `signatures` splits all verdicts by how they are signed:
+   * unsigned (before verdict signing existed), revokedKey (signed with a key in
+   * revoked-keys.json), currentKey, otherKey. `test` = verdicts marked as test runs;
+   * approved/rejected exclude them.
+   */
+  async getStats(revokedPubkeys: string[] = []): Promise<{
+    mandates: number; verdicts: number; approved: number; rejected: number; test: number;
+    signatures: { unsigned: number; revokedKey: number; currentKey: number; otherKey: number };
+  }> {
+    const current = this.verifierKp?.pubkey ?? '';
     const [vRes, lRes] = await Promise.all([
-      this.pool.query(`SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE decision = 'APPROVE') AS approved, COUNT(*) FILTER (WHERE decision = 'REJECT') AS rejected FROM verdicts`),
+      this.pool.query(
+        `SELECT COUNT(*) AS total,
+                COUNT(*) FILTER (WHERE decision = 'APPROVE' AND NOT test) AS approved,
+                COUNT(*) FILTER (WHERE decision = 'REJECT' AND NOT test) AS rejected,
+                COUNT(*) FILTER (WHERE test) AS test,
+                COUNT(*) FILTER (WHERE verdict_signature IS NULL) AS unsigned,
+                COUNT(*) FILTER (WHERE verdict_signature IS NOT NULL AND verifier_pubkey = ANY($1::text[])) AS revoked_key,
+                COUNT(*) FILTER (WHERE verdict_signature IS NOT NULL AND verifier_pubkey = $2) AS current_key,
+                COUNT(*) FILTER (WHERE verdict_signature IS NOT NULL AND verifier_pubkey <> $2 AND NOT (verifier_pubkey = ANY($1::text[]))) AS other_key
+         FROM verdicts`, [revokedPubkeys, current]),
       this.pool.query('SELECT COUNT(*) AS total FROM ledger'),
     ]);
-    return { mandates: Number(lRes.rows[0].total), verdicts: Number(vRes.rows[0].total), approved: Number(vRes.rows[0].approved), rejected: Number(vRes.rows[0].rejected) };
+    const r = vRes.rows[0];
+    return {
+      mandates: Number(lRes.rows[0].total), verdicts: Number(r.total), approved: Number(r.approved), rejected: Number(r.rejected), test: Number(r.test),
+      signatures: { unsigned: Number(r.unsigned), revokedKey: Number(r.revoked_key), currentKey: Number(r.current_key), otherKey: Number(r.other_key) },
+    };
   }
 
   async listVerdicts(limit: number = 100): Promise<Array<Record<string, unknown>>> {
     const res = await this.pool.query(
-      `SELECT id, mandate_hash, order_hash, attestation_hash, agent_pubkey, decision, liability, violations, remaining_budget, verdict_signature, verifier_pubkey, created_at
+      `SELECT id, mandate_hash, order_hash, attestation_hash, agent_pubkey, decision, liability, violations, remaining_budget, verdict_signature, verifier_pubkey, verdict_ts, wildcard, created_at
        FROM verdicts ORDER BY id DESC LIMIT $1`, [limit]);
     return res.rows;
   }

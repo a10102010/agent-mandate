@@ -117,7 +117,7 @@ cd ../../tests/e2e && npm install
 cd tests/e2e && npm test
 ```
 
-The E2E test runs all services in-process without Docker or Postgres. The verifier falls back to in-memory state when no database is available.
+The E2E test runs all services in-process without Docker or Postgres, using the in-memory fallback. That fallback is DEV ONLY and must be enabled explicitly with `VERIFIER_DEV_INMEMORY=1`; without it the verifier answers 503 when Postgres is unreachable.
 
 ### Production (with Postgres)
 
@@ -129,7 +129,9 @@ docker run -d --name mandate-pg -e POSTGRES_USER=mandate -e POSTGRES_PASSWORD=ma
 psql postgresql://mandate:mandate@localhost:5432/mandate < services/verifier/src/schema.sql
 
 # Start services
-DATABASE_URL=postgresql://mandate:mandate@localhost:5432/mandate PORT=3200 node --import tsx services/verifier/src/server.ts
+# VERIFIER_SECRET_KEY comes from an env file outside the repo (chmod 600), never from git
+set -a; . ~/.fivefield/verifier.env; set +a
+DATABASE_URL=postgresql://mandate:mandate@localhost:5432/mandate PORT=3200 ADMIN_API_KEY=... node --import tsx services/verifier/src/start.ts
 PORT=3100 node --import tsx apps/approve/src/server.ts
 PORT=3300 node --import tsx apps/shop/src/server.ts
 
@@ -160,10 +162,25 @@ Solana Anchor program has 8 attack tests (CPI guard, replay, scope checks) but r
 The verifier checks in strict order, with early return:
 
 1. **Mandate signature** — fail → `REJECT`, liability `NONE`, never debit
-2. **Attestation** — signature, agent match, hash match, cart signature, replay — fail → `REJECT`, liability `AGENT_PROVIDER`
+1b. **Mandate structure** — known version; v2: non-empty merchants/categories, `*` only alone — fail → `REJECT` `MANDATE_INVALID`, liability `NONE`
+2. **Attestation** — signature, agent match, hash match, cart signature, merchant key binding (`MERCHANT_KEY_MISMATCH`), replay — fail → `REJECT`, liability `AGENT_PROVIDER`
 3. **Time window** — mandate validity — fail → `REJECT`, liability `AGENT_PROVIDER`
 4. **Order integrity** — total = sum of items, currency match — fail → `REJECT`, liability `AGENT_PROVIDER`
 5. **Scope** — merchant, category, SKU, qty, item price, per-order limit, budget, order count — fail → `REJECT`, liability `AGENT_PROVIDER`
+
+### Mandate schema v2
+
+New mandates are `version: "2"`: `merchants` and `categories` are required and must not be empty. `["*"]` as the only entry means "any" and is shown on the approval page as **ANY MERCHANT** / **ANY CATEGORY**; empty lists or `"*"` mixed with other entries are rejected (`MANDATE_INVALID`). Verdicts report `wildcard: { merchant, category }`. Legacy `version: "1"` mandates (empty = any) still verify. Schema: `schema/mandate.schema.json`.
+
+### Merchant keys
+
+A cart is only accepted if it is signed by a key registered for the order's merchant. Merchant keys are registered with the hosted verifier by its operator: `POST /merchants { merchantId, pubkey }` (header `X-Admin-Key`), revoked with `POST /merchants/:merchantId/keys/:pubkey/revoke`; `GET /merchants/:merchantId` lists active and revoked keys. A revoked key cannot be re-registered.
+
+*Open question:* who runs the registry in production. The natural owner is whoever already knows the merchant (the acquirer/PSP that onboarded it); today it is the verifier operator.
+
+### Verifier signing key
+
+`GET /verifier/pubkey` returns `{ current, revoked: [...] }`. Verdicts signed with a revoked key must not be trusted (see [docs/SECURITY.md](docs/SECURITY.md)).
 
 ## Status
 

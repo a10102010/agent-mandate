@@ -9,6 +9,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import { readFileSync } from 'node:fs';
 import {
   generateEd25519KeyPair,
   issueMandate,
@@ -68,8 +69,11 @@ describe('race: Postgres concurrency (skip if no DB)', () => {
     try {
       await pool.query('SELECT 1');
       pgAvailable = true;
+      await pool.query(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
       store = new PgStore(pool);
+      await store.addMerchantKey('north7.ai', merchantKp.pubkey);
       // Reset tables
+      await pool.query('DELETE FROM ledger_entries');
       await pool.query('DELETE FROM verdicts');
       await pool.query('DELETE FROM nonces');
       await pool.query('DELETE FROM ledger');

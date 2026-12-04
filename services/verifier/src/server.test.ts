@@ -66,9 +66,36 @@ let server: ReturnType<typeof app.listen>;
 let port: number;
 
 describe('verifier: POST /verify (in-memory fallback)', () => {
-  it('setup', () => {
+  it('setup', async () => {
     server = app.listen(0);
     port = (server.address() as any).port;
+    process.env.ADMIN_API_KEY = 'test-admin';
+    for (const merchantId of ['north7.ai', 'evil-shop.com']) {
+      const r = await fetch(`http://127.0.0.1:${port}/merchants`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'test-admin' },
+        body: JSON.stringify({ merchantId, pubkey: merchantKp.pubkey }),
+      });
+      assert.equal(r.status, 200);
+    }
+  });
+
+  it('merchant registry requires the admin key', async () => {
+    const r = await fetch(`http://127.0.0.1:${port}/merchants`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'wrong' },
+      body: JSON.stringify({ merchantId: 'x', pubkey: merchantKp.pubkey }),
+    });
+    assert.equal(r.status, 401);
+  });
+
+  it('rejects a cart signed by an unregistered key → MERCHANT_KEY_MISMATCH', async () => {
+    const payload = await buildVerifyPayload({ merchant: 'unregistered-shop.example' });
+    const res = await fetch(`http://127.0.0.1:${port}/verify`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    const data = await res.json() as any;
+    assert.equal(res.status, 402);
+    assert.equal(data.liability, 'AGENT_PROVIDER');
+    assert.ok(data.violations.some((v: any) => v.code === 'MERCHANT_KEY_MISMATCH'));
   });
 
   it('approves a valid order', async () => {
@@ -155,6 +182,7 @@ describe('verifier: POST /verify (in-memory fallback)', () => {
     const data = await res.json() as any;
     assert.equal(res.status, 404);
     assert.equal(data.error, 'No verifier key configured');
+    assert.ok(data.revoked.some((k: any) => k.pubkey === 'G3ZYxY2AbWjESbhZMbuXmtGsxdiGL3EieWDm4LSZjpzG' && k.compromisedSince && k.revokedAt));
   });
 
   it('teardown', () => { server.close(); });
