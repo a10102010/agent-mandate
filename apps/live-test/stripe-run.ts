@@ -133,13 +133,13 @@ async function ensureBuyers(): Promise<{ buyers: Record<string, BuyerRec>; notes
   for (const [name, card] of Object.entries(cards)) {
     const c = await stripe.customers.create({ name: `Fivefield sandbox buyer (${name})`, metadata: { fivefield: 'stripe-sandbox' } });
     assertNotLive(c, 'customer');
-    const si = await stripe.setupIntents.create({ customer: c.id, payment_method: card, confirm: true, usage: 'off_session', payment_method_types: ['card'] });
+    const si = await stripe.setupIntents.create({ customer: c.id, payment_method: card, confirm: true, usage: 'off_session', automatic_payment_methods: { enabled: true, allow_redirects: 'never' } });
     buyers[name] = { customer: c.id, paymentMethod: si.payment_method as string, setupIntent: si.id, status: si.status, testCard: card };
   }
   // Documented deviation: the requested pm_card_chargeDeclined. Record what Stripe does with it.
   try {
     const c = await stripe.customers.create({ name: 'Fivefield sandbox probe', metadata: { fivefield: 'stripe-sandbox-probe' } });
-    await stripe.setupIntents.create({ customer: c.id, payment_method: 'pm_card_visa_chargeDeclined', confirm: true, usage: 'off_session', payment_method_types: ['card'] });
+    await stripe.setupIntents.create({ customer: c.id, payment_method: 'pm_card_visa_chargeDeclined', confirm: true, usage: 'off_session', automatic_payment_methods: { enabled: true, allow_redirects: 'never' } });
     notes.push('pm_card_visa_chargeDeclined: SetupIntent succeeded (unexpected)');
   } catch (e: any) {
     notes.push(`pm_card_visa_chargeDeclined cannot be saved for off-session use: ${e.code ?? ''} ${e.decline_code ?? ''} — ${e.message}`);
