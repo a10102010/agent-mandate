@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-04).** This run recorded verdicts but did **not move tokens**: the program had no instruction that transfers out of the escrow, so "escrow 10→7" was mandate accounting (`spent`), not a token balance. `settle` was also not bound to the cleared merchant. See [SECURITY.md](SECURITY.md) and https://www.north7.ai/mandate/security.html. A new devnet run with balance reconciliation follows after the fix is deployed.
+
 # Fivefield Protocol — Devnet Live Test Evidence
 
 **Date:** 2026-11-06
