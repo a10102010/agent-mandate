@@ -79,7 +79,10 @@ for (const p of PAGES) {
     if (!LOCAL) { if (!fv || fv !== DEPLOYED_VERIFIER) fail(`${p.local}: footer verifier commit ${fv} ≠ actually deployed ${DEPLOYED_VERIFIER}`); }
   }
   if (/\{\{\w+\}\}/.test(body)) fail(`${p.local}: unfilled placeholder`);
-  const text = visible(body);
+  // Allowed historical quotes: the incident entry that documents the wrong 6 Nov claim may quote it.
+  const ALLOWED_QUOTES = ['The devnet evidence published on 6 Nov reported a token movement (escrow 10→7).'];
+  let text = visible(body);
+  for (const q of ALLOWED_QUOTES) text = text.split(q).join(' [allowed quote] ');
   for (const [name, re] of FORBIDDEN) { const m = text.match(re); if (m) fail(`${p.local}: forbidden ${name}: "…${text.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`); }
   // internal links
   const origin = new URL(p.url).origin;
