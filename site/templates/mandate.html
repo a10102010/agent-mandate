@@ -1568,8 +1568,12 @@ footer::before {
   border-collapse: collapse;
   font-family: var(--mono);
   font-size: 11.5px;
-  min-width: 900px;
+  table-layout: fixed;          /* all six columns visible, no horizontal scroll */
 }
+.compare-table th:nth-child(1), .compare-table td:nth-child(1) { width: 15%; }
+.compare-table th:nth-child(n+2):nth-child(-n+5), .compare-table td:nth-child(n+2):nth-child(-n+5) { width: 15%; }
+.compare-table th:last-child, .compare-table td:last-child { width: 25%; background: rgba(16,185,129,0.05); }
+.compare-table th, .compare-table td { overflow-wrap: anywhere; }
 
 .compare-table thead tr {
   background: rgba(6,182,212,0.04);
@@ -1584,7 +1588,8 @@ footer::before {
   color: var(--text-muted);
   padding: 14px 14px;
   text-align: left;
-  white-space: nowrap;
+  white-space: normal;
+  letter-spacing: 0.06em;
 }
 
 .compare-table th:last-child {
@@ -1609,7 +1614,21 @@ footer::before {
 .compare-table td:first-child {
   color: var(--text);
   font-weight: 500;
-  white-space: nowrap;
+  white-space: normal;
+}
+/* phones: one card per row, provider names as labels; nothing hidden sideways */
+@media (max-width: 760px) {
+  .compare-table, .compare-table tbody, .compare-table tr, .compare-table td { display: block; width: 100% !important; }
+  .compare-table thead { display: none; }
+  .compare-table tr { border-bottom: 1px solid var(--border-mid); padding: 8px 0; }
+  .compare-table td { border: none; padding: 4px 10px; }
+  .compare-table td:first-child { font-size: 12px; padding-top: 10px; }
+  .compare-table td:nth-child(2)::before { content: "AP2 (Google): "; }
+  .compare-table td:nth-child(3)::before { content: "Verifiable Intent (Mastercard): "; }
+  .compare-table td:nth-child(4)::before { content: "Visa Intelligent Commerce: "; }
+  .compare-table td:nth-child(5)::before { content: "Know Your Agent (Innopulse): "; }
+  .compare-table td:nth-child(6)::before { content: "Fivefield: "; font-weight: 700; }
+  .compare-table td::before { color: var(--text-muted); }
 }
 
 .compare-table td:last-child {
