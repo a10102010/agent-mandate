@@ -42,7 +42,28 @@
 - The verifier passes the active keys for `order.merchant` into `verifyOrder` as a parameter, so `verifyOrder` stays pure.
 - A new violation, `MERCHANT_KEY_MISMATCH`, rejects the order with liability `AGENT_PROVIDER`.
 
-**On-chain program: same class of gap, open.** `clear` checks an agent-supplied `merchant_hash` against the mandate's allowlist. It does not bind that hash to the `merchant` account that co-signs the cart and that later receives the hold. `order_hash` is also not recomputed from the order arguments. `settle` creates a hold for any `merchant` account without a scope check. Tracked separately; nothing has been changed yet.
+## 2026-12-04: On-chain program — settle does not bind the payout to the cleared merchant (open, fix in progress)
+
+**Affected:** Solana program `EKRPj4JfLPuBWuqVmC1bA3S4Z7PdR4gAzdqUk36Xt1zV`, **devnet only**.
+
+- No mainnet deploy has happened. Checked 2026-12-04 against mainnet-beta: the account does not exist.
+- No real funds are affected. The devnet runs used test tokens (tUSDC).
+
+**Findings.**
+
+1. **`clear` accepts a free `merchant_hash`.** The program checks the agent-supplied `merchant_hash` against the mandate's merchant allowlist. It does not bind that hash to the `merchant` account that co-signs the cart. An allowed merchant's hash can therefore be paired with any merchant account.
+2. **`order_hash` is not recomputed.** The signatures cover `order_hash`, but the program does not derive it from the order fields it is given (merchant, items, prices, total, currency). Those fields can differ from the order that was actually signed.
+3. **`settle` is not tied to a verdict.** `settle` creates a hold for any `merchant` account and any amount within budget, time window and currency. It requires no APPROVE verdict and runs no merchant or category scope check. `release` then lets that account claim the hold after the dispute window.
+
+**Consequence.** The claim "out-of-scope funds never leave escrow" (CLAUDE.md, Invariant 4) holds for the scope checks inside `clear`. It does **not** hold end to end, because the payout path (`settle` → `release`) is not bound to what `clear` approved. The landing page now says so.
+
+**Fix (branch `onchain-binding`, not deployed).**
+
+- `clear` recomputes `order_hash` from the order fields and binds the merchant to the merchant account.
+- The verdict PDA stores merchant account, amount, mint and order hash.
+- `settle` accepts only an APPROVE verdict and pays exactly that merchant exactly that amount, exactly once.
+- Six attack tests cover the cases above.
+- Mainnet stays blocked until this fix is deployed and verified on devnet.
 
 ## Also noted on 2026-12-04
 
