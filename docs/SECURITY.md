@@ -1,5 +1,7 @@
 # Security notes
 
+Last updated: 2026-12-04 20:31 CET · Stripe sandbox evidence: https://www.north7.ai/mandate/stripe-sandbox-2026-12-04.html · Overview: https://www.north7.ai/mandate.html
+
 ## 2026-12-04: Hosted verifier signing key was public, rotated
 
 **What happened.** The secret Ed25519 key the hosted verifier uses to sign verdicts was committed in plain text in `docker-compose.yml` (`VERIFIER_SECRET_KEY`). It arrived in commit `25efbd3` ("Add mandate revocation and verdict signing"), dated **2026-10-31 23:58 CET**, and that commit is on `origin/master` of a public repository. Anyone who saw the repository could have produced verdict signatures that looked valid.
@@ -36,7 +38,7 @@
 
 **What was found.** The hosted verifier checked the cart signature against the `merchantPubkey` carried inside the order. It did not check whether that key belongs to `order.merchant`. A self-signed cart claiming "north7.ai" therefore passed the cart-signature check.
 
-**Fix (branch `stripe-sandbox`, not yet deployed).**
+**Fix — deployed to production on 2026-12-04.**
 
 - A merchant registry was added: table `merchants (merchant_id, pubkey, added_at, revoked_at)`.
 - The verifier passes the active keys for `order.merchant` into `verifyOrder` as a parameter, so `verifyOrder` stays pure.
@@ -49,11 +51,17 @@
 - No mainnet deploy has happened. Checked 2026-12-04 against mainnet-beta: the account does not exist.
 - No real funds are affected. The devnet runs used test tokens (tUSDC).
 
-**Findings.**
+**Findings (7).** For each: the test that is red against the devnet bytes and the test that is green against the fix. Proof: [onchain-regression-proof.md](onchain-regression-proof.md).
 
-1. **`clear` accepts a free `merchant_hash`.** The program checks the agent-supplied `merchant_hash` against the mandate's merchant allowlist. It does not bind that hash to the `merchant` account that co-signs the cart. An allowed merchant's hash can therefore be paired with any merchant account.
-2. **`order_hash` is not recomputed.** The signatures cover `order_hash`, but the program does not derive it from the order fields it is given (merchant, items, prices, total, currency). Those fields can differ from the order that was actually signed.
-3. **`settle` is not tied to a verdict.** `settle` creates a hold for any `merchant` account and any amount within budget, time window and currency. It requires no APPROVE verdict and runs no merchant or category scope check. `release` then lets that account claim the hold after the dispute window.
+| # | Finding | Test |
+|---|---|---|
+| 1 | `clear` accepts a free `merchant_hash`. It is checked against the allowlist but not bound to the merchant account that co-signs and gets paid. | A-f |
+| 2 | `order_hash` is not recomputed from the order fields, so signed and submitted fields can differ. | A-e |
+| 3 | `settle` is not tied to a verdict. It creates a hold for any merchant account and any amount within budget, without a scope check. | A-a, A-b, A-c, A-d |
+| 4 | `resolve` has no arbiter check: any signer can resolve a dispute. | L-g ❌ / G-g ✅ |
+| 5 | An empty item-category vector skips the category check. | L-h ❌ / G-h ✅ |
+| 6 | The budget is counted twice (once in `clear`, again in `settle`). | L-i ❌ / G-i ✅ |
+| 7 | No instruction moves tokens out of the escrow. `settle`, `release` and `resolve` only flip flags, so funds are locked and nobody is paid. | L-j, L-k ❌ / G-j, G-k ✅ |
 
 **Consequence.** The claim "out-of-scope funds never leave escrow" (CLAUDE.md, Invariant 4) holds for the scope checks inside `clear`. It does **not** hold end to end, because the payout path (`settle` → `release`) is not bound to what `clear` approved. The landing page now says so.
 
@@ -62,9 +70,10 @@
 - `clear` recomputes `order_hash` from the order fields and binds the merchant to the merchant account.
 - The verdict PDA stores merchant account, amount, mint and order hash.
 - `settle` accepts only an APPROVE verdict and pays exactly that merchant exactly that amount, exactly once.
-- Six attack tests cover the cases above.
-- Mainnet stays blocked until this fix is deployed and verified on devnet.
+- `resolve` is restricted to the mandate's arbiter and actually pays the shares; the budget is counted once; empty item vectors are rejected.
+- Attack and regression tests A-a…A-f and G-g…G-k (41 tests in total, including the schema v2 wildcard tests) cover all seven findings.
+- Mainnet stays blocked until independent review and audit.
 
 ## Also noted on 2026-12-04
 
-- The production verifier still runs the older code. That code silently falls back to in-memory state when Postgres is unreachable. The fix (fail closed unless `VERIFIER_DEV_INMEMORY=1`) is on the branch and not yet deployed.
+- The verifier used to fall back silently to in-memory state (without revocation checks) when Postgres was unreachable. Fixed and deployed to production on 2026-12-04: it now fails closed (503) unless the explicit DEV flag `VERIFIER_DEV_INMEMORY=1` is set.
