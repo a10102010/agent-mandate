@@ -170,7 +170,7 @@ let ORDERS: OrderRec[] = [];
 async function checkout(run: number, step: string, url: string, m: any, order: any, buyer = 'default', att?: any) {
   const a = att ?? await attest(m, order, agent);
   const t = performance.now();
-  const r = await fetch(`${url}/checkout/agent`, { method: 'POST', headers: checkoutHeaders(m, a), body: JSON.stringify({ order, buyer }) });
+  const r = await fetch(`${url}/checkout/agent`, { method: 'POST', headers: checkoutHeaders(m, a), body: JSON.stringify({ order, buyer, run, scenario: step }) });
   const body: any = await r.json();
   const rec: OrderRec = {
     run, step, mode: body.mode ?? '?', orderId: order.orderId, amount: order.total, httpStatus: r.status,
@@ -265,7 +265,7 @@ async function oneRun(run: number, buyers: Record<string, BuyerRec>) {
   const E = await checkout(run, 'E', AURL, m1, oA, 'default', A.att);
   check(run, 'E', 'REJECT ATTESTATION_REPLAYED', true, E.status === 402 && !!E.body.violations?.some((v: any) => v.code === 'ATTESTATION_REPLAYED'));
   const piA: any = await stripe.paymentIntents.retrieve(A.body.payment.paymentIntentId);
-  const [params, opts] = buildPaymentIntentParams({ amount: oA.total, currency: oA.currency, buyer: buyers.default, metadata: piA.metadata, idempotencyKey: A.att.attestationHash });
+  const [params, opts] = buildPaymentIntentParams({ amount: oA.total, currency: oA.currency, buyer: buyers.default, metadata: piA.metadata, idempotencyKey: A.att.attestationHash, description: piA.description ?? undefined });
   const bypass: any = await stripe.paymentIntents.create(params as any, opts); // verifier bypassed on purpose
   check(run, 'E', 'Stripe idempotency key returns the same PaymentIntent (no double charge)', piA.id, bypass.id);
   check(run, 'E', 'PaymentIntents with attestationHash of A', 1, (await stripePIs(buyers, since, runTag)).filter(p => p.metadata.attestationHash === A.att.attestationHash).length);

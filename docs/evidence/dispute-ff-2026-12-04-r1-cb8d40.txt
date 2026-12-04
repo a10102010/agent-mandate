@@ -1,0 +1,18 @@
+DISPUTE EVIDENCE — du_1Uj2Op8AiX7LMGy53B9bpZCe (Stripe TEST MODE, no real money)
+
+Charge ch_3Uj2Op8AiX7LMGy50SQkMgmi, PaymentIntent pi_3Uj2Op8AiX7LMGy50gmXNeJH, amount 200 EUR, reason: fraudulent
+
+1. Authorization by the cardholder (principal)
+   Mandate ff-2026-12-04-r1-cb8d40-m4-dispute, signed Ed25519 by principal 7yt4qEuivViMWmA3SyBzvCwsTzLRrNxPv9XG4MEPbUdw.
+   Mandate hash d33c343772d86e1ccc21d0736dff99848f9eb0d3849e2aba4444f18ecf7f763d. Allowed: merchants north7.ai, categories api_credits, max 500 per order, 1000 total (cent, EUR), valid until 2026-12-11T19:44:06.000Z.
+   One-time card authorization: card saved via SetupIntent for off-session use (in production: issuer SCA at this step).
+
+2. The purchase
+   Order ord-8a6870630925 at north7.ai: 2× credits-100 (api_credits) à 100, total 200 EUR cent.
+   Agent HoDkTh1ub6q7zDWpRcf48r6LeMSX79cwg4Jb6t2q1apD attested the order (attestation hash 605d69de237fa1cfcb11834ef37ab9fd2b149584b9378b79f0842fc4bdf1c53a).
+
+3. Independent check before payment
+   Verdict #2106: APPROVE, liability PRINCIPAL, signed by verifier HZ9iWwZL2Y1r4njB32VXK9ckGvthjPam1EstNPQpBgqQ at 2026-12-04T19:44:06.773Z.
+   Signature: 2fhJm9iWhvriJjV8cR7kXKXLYD89rc4vf1ZM1CbP4vNdmwaXptLTHDrBsnM34aKMyRr9xP4dp8ZJNjC5PswUoSFv
+
+Generated automatically; not submitted to Stripe.

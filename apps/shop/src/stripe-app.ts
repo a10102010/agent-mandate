@@ -64,7 +64,7 @@ const LIABILITY_MODEL = 'mandate-scope-v1';
 
 /** Exact PaymentIntent params. Exported so the live test can prove Stripe idempotency (scenario E). */
 export function buildPaymentIntentParams(o: {
-  amount: number; currency: string; buyer: Buyer; metadata: Record<string, string>; idempotencyKey: string;
+  amount: number; currency: string; buyer: Buyer; metadata: Record<string, string>; idempotencyKey: string; description?: string;
 }): [Record<string, unknown>, { idempotencyKey: string }] {
   return [
     {
@@ -78,6 +78,7 @@ export function buildPaymentIntentParams(o: {
       // (no customer present), so they are disabled and no return_url is needed.
       automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
       metadata: o.metadata,
+      ...(o.description ? { description: o.description } : {}),
     },
     { idempotencyKey: o.idempotencyKey },
   ];
@@ -244,6 +245,10 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
     let signedMandate: any, signedAttestation: any;
     const order = req.body?.order as SignedOrder | undefined;
     const buyerName: string = req.body?.buyer ?? 'default';
+    // optional labels for test runs (shown in the Stripe dashboard); sanitized, never trusted for decisions
+    const clean = (v: unknown) => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[^\w .:-]/g, '').slice(0, 40) : undefined;
+    const labelRun = clean(req.body?.run);
+    const labelScenario = clean(req.body?.scenario);
     try {
       signedMandate = b64json(req.headers['x-mandate'] as string)?.signedMandate;
       signedAttestation = b64json(req.headers['x-attestation'] as string);
@@ -317,10 +322,13 @@ export function createStripeShopApp(cfg: StripeShopConfig) {
       ...(signedAttestation?.attestationHash ? { attestationHash: signedAttestation.attestationHash } : {}),
       ...(verdict ? { verdictId: String(verdict.verdictId), verifierPubkey: String(verdict.verifierPubkey ?? '') } : {}),
       ...(cfg.runTag ? { runId: cfg.runTag } : {}),
+      ...(labelRun ? { run: labelRun } : {}),
+      ...(labelScenario ? { scenario: labelScenario } : {}),
       ...(verdict?.wildcard ? { wildcard: [verdict.wildcard.merchant && 'merchant', verdict.wildcard.category && 'category'].filter(Boolean).join(',') || 'none' } : {}),
     };
+    const description = `Fivefield ${mode} · run ${labelRun ?? '-'} · ${labelScenario ?? '-'} · verdict ${verdict ? `${verdict.verdictId} ${verdict.decision}` : verdictLabel}`;
     const [params, opts] = buildPaymentIntentParams({
-      amount: order.total, currency: order.currency, buyer, metadata, idempotencyKey: attestationHash,
+      amount: order.total, currency: order.currency, buyer, metadata, idempotencyKey: attestationHash, description,
     });
 
     const ts = performance.now();

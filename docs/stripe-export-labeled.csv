@@ -1,0 +1,21 @@
+payment_intent,amount,currency,status,mode,scenario,verdict_id,decision,mandate_hash,description
+pi_3Uj2OX8AiX7LMGy51zkcIbGS,300,eur,refunded,enforce,A,2090,APPROVE,2ee063ef251a99750ca7ea93e9e73742d3686a7be96799c577a72afca387ab7f,Fivefield enforce · run 1 · A · verdict 2090 APPROVE
+pi_3Uj2Od8AiX7LMGy509pLcOvc,300,eur,succeeded,enforce,F,2095,APPROVE,2ee063ef251a99750ca7ea93e9e73742d3686a7be96799c577a72afca387ab7f,Fivefield enforce · run 1 · F · verdict 2095 APPROVE
+pi_3Uj2Od8AiX7LMGy50YI2uIED,300,eur,succeeded,enforce,F,2096,APPROVE,2ee063ef251a99750ca7ea93e9e73742d3686a7be96799c577a72afca387ab7f,Fivefield enforce · run 1 · F · verdict 2096 APPROVE
+pi_3Uj2Oj8AiX7LMGy51Op882Sz,200,eur,succeeded,enforce,V3,2104,APPROVE,851fb3d90eed733208f856debb61a6f64ebc6424bc3daf080c761a02d0968123,Fivefield enforce · run 1 · V3 · verdict 2104 APPROVE
+pi_3Uj2Ol8AiX7LMGy50ekenpAL,300,eur,requires_payment_method,enforce,I,2105,APPROVE,bf9a868300541e01abf6c2379c80f052235874d8091760233c74d8657b3bc87a,Fivefield enforce · run 1 · I · verdict 2105 APPROVE
+pi_3Uj2Op8AiX7LMGy50gmXNeJH,200,eur,disputed,enforce,K,2106,APPROVE,d33c343772d86e1ccc21d0736dff99848f9eb0d3849e2aba4444f18ecf7f763d,Fivefield enforce · run 1 · K · verdict 2106 APPROVE
+pi_3Uj2Ou8AiX7LMGy50Q0nmgMI,100,eur,succeeded,shadow,L-open,,unavailable,d33c343772d86e1ccc21d0736dff99848f9eb0d3849e2aba4444f18ecf7f763d,Fivefield shadow · run 1 · L-open · verdict unavailable
+pi_3Uj2Ow8AiX7LMGy51cQSjENx,300,eur,succeeded,shadow,M-A,2107,APPROVE,408abd5bbdeb2fe4f1d380ca40d6849c1e2593a30558dfcc6206aa1ac94f2b24,Fivefield shadow · run 1 · M-A · verdict 2107 APPROVE
+pi_3Uj2Ox8AiX7LMGy51StXsbVO,200,eur,succeeded,shadow,M-C,2109,REJECT,408abd5bbdeb2fe4f1d380ca40d6849c1e2593a30558dfcc6206aa1ac94f2b24,Fivefield shadow · run 1 · M-C · verdict 2109 REJECT
+pi_3Uj2Ox8AiX7LMGy50bnrEmMM,800,eur,succeeded,shadow,M-B,2108,REJECT,408abd5bbdeb2fe4f1d380ca40d6849c1e2593a30558dfcc6206aa1ac94f2b24,Fivefield shadow · run 1 · M-B · verdict 2108 REJECT
+pi_3Uj2Oy8AiX7LMGy504BHdD84,100,eur,succeeded,shadow,M-D,2110,REJECT,408abd5bbdeb2fe4f1d380ca40d6849c1e2593a30558dfcc6206aa1ac94f2b24,Fivefield shadow · run 1 · M-D · verdict 2110 REJECT
+pi_3Uj2P18AiX7LMGy50VmJkHBN,200,eur,succeeded,off,base-C,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-C · verdict none
+pi_3Uj2P28AiX7LMGy50HvmKXQo,100,eur,succeeded,off,base-D,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-D · verdict none
+pi_3Uj2P38AiX7LMGy517LaFjNS,300,eur,succeeded,off,base-F-pre,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-F-pre · verdict none
+pi_3Uj2P48AiX7LMGy50ysBogI3,300,eur,succeeded,off,base-F,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-F · verdict none
+pi_3Uj2P58AiX7LMGy50xXt1a23,300,eur,succeeded,off,base-F,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-F · verdict none
+pi_3Uj2P58AiX7LMGy51kRRuGs5,300,eur,succeeded,off,base-F,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-F · verdict none
+pi_3Uj2P68AiX7LMGy50EEVGhSh,300,eur,succeeded,off,base-F,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-F · verdict none
+pi_3Uj2P78AiX7LMGy5144s9O2x,300,eur,succeeded,off,base-F,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-F · verdict none
+pi_3Uj2P88AiX7LMGy50SwbMckW,100,eur,succeeded,off,base-G,,none,3de5638efdc70b7bc406d508e8e8af526cbe69d50718c05acb36e3234f786db7,Fivefield off · run 1 · base-G · verdict none
