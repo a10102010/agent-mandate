@@ -2,7 +2,7 @@
 
 <!-- generated from site/templates/security.md by scripts/render-site.mts; numbers from docs/status.json -->
 
-Last updated: 2026-12-04 20:28 UTC · [Stripe sandbox evidence](https://www.north7.ai/mandate/stripe-sandbox-2026-12-04.html) · [Overview](https://www.north7.ai/mandate.html)
+Last updated: 2026-12-04 21:00 UTC · [Stripe sandbox evidence](https://www.north7.ai/mandate/stripe-sandbox-2026-12-04.html) · [Overview](https://www.north7.ai/mandate.html)
 
 ## 2026-12-04: Hosted verifier signing key was public, rotated
 
@@ -46,7 +46,7 @@ Last updated: 2026-12-04 20:28 UTC · [Stripe sandbox evidence](https://www.nort
 - The verifier passes the active keys for `order.merchant` into `verifyOrder` as a parameter, so `verifyOrder` stays pure.
 - A new violation, `MERCHANT_KEY_MISMATCH`, rejects the order with liability `AGENT_PROVIDER`.
 
-## 2026-12-04: On-chain program — settle does not bind the payout to the cleared merchant (open, fix in progress)
+## 2026-12-04: On-chain program — settle does not bind the payout to the cleared merchant (fixed on branch onchain-binding; not reviewed, not deployed)
 
 **Affected:** Solana program `EKRPj4JfLPuBWuqVmC1bA3S4Z7PdR4gAzdqUk36Xt1zV`, **devnet only**.
 
