@@ -33,7 +33,7 @@ const PAGES: Array<{ url: string; local: string; must: string[]; footer: boolean
   { url: 'https://kurttraxl.com/', local: 'kurttraxl-index.html', footer: false, must: [] },
 ];
 const FORBIDDEN: Array<[string, RegExp]> = [
-  ['old test counts 101/107/108/130', /\b(101|107|108|130)\b(?!\s*(?:px|ms|%|€))/],
+  ['outdated counts 101/107/108/130/151/39', /(?<![:\d.\-\/])\b(101|107|108|130|151|39)\b(?![:\d.\-\/]|\s*(?:px|ms|%|€))/],
   ['"Interactive Prototype"', /Interactive Prototype/i], ['"Watch it run"', /Watch it run/i], ['"tamper-proof"', /tamper-proof|manipulationssicher/i],
   ['"all three parties"', /all three parties|alle drei Parteien/i], ['"escrow 10"', /escrow 10/i], ['"LLC"', /\bLLC\b/],
   ['abbreviated placeholder key/signature', /\b[1-9A-HJ-NP-Za-km-z]{3,5}\.\.\.[1-9A-HJ-NP-Za-km-z]{3,5}\b/],

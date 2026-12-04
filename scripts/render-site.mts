@@ -126,10 +126,13 @@ const tr = (cells: string[]) => `<tr>${cells.map((c) => `<td>${c}</td>`).join(''
 const link = (h: string, t: string) => `<a href="${h}">${esc(t)}</a>`;
 const GH = 'https://github.com/a10102010/agent-mandate/blob/master/';
 const verifyCmd = '<code>git clone https://github.com/a10102010/agent-mandate.git; cd agent-mandate; (cd sdk && npm install); (cd apps/shop && npm install); npx tsx scripts/verify-evidence-stripe.mts docs/live-test-stripe-sandbox-2026-12-04.json</code>';
+const LB = S.stripe.labeled;
+const LBtag = JSON.parse(readFileSync(join(ROOT, 'docs', LB.file), 'utf8')).runs[0].runTag;
+const further = `Further: ${M.runs} earlier runs (${M.generatedAt.slice(0, 10)}): ${M.checksPassed}/${M.checksTotal} checks, ${M.paymentIntents} PaymentIntents, ${M.deviations} without APPROVE`;
 const shownRows = [
-  ['Without an APPROVE verdict, no PaymentIntent is created (PSP side)', `Stripe sandbox, ${V.stripeRuns} runs: ${V.stripeChecksPassed}/${V.stripeChecksTotal} checks, ${V.stripePIs} PaymentIntents cross-checked against Stripe, ${V.stripeDeviations} without APPROVE in enforce mode`, `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')}; ${link(GH + 'docs/stripe-reject-proof-labeled.csv', 'REJECT proof CSV')}; ${verifyCmd}`, M.generatedAt.slice(0, 10)],
-  ['Budget holds under concurrent orders', `${V.concOrders} concurrent orders over budget: ${V.concWith} charged with the verifier, ${V.concWithout} without`, `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')} (scenario F)`, M.generatedAt.slice(0, 10)],
-  ['Revocation takes effect at the next check', `First order after the revoke response rejected within ${V.revokeMax} ms (max of ${M.revokeToFirstRejectMs.length} runs)`, `evidence page (scenario G); ${link('/mandate.html#demo', 'live demo')} "Revoke, then order"`, M.generatedAt.slice(0, 10)],
+  ['Without an APPROVE verdict, no PaymentIntent is created (PSP side)', `Primary: labeled Stripe sandbox run <code>${esc(LBtag)}</code> (${LB.generatedAt.slice(0, 10)}): ${LB.checksPassed}/${LB.checksTotal} checks, ${LB.paymentIntents} PaymentIntents, ${LB.deviations} without APPROVE in enforce mode; every enforce-mode REJECT verdict has 0 PaymentIntents (CSV). ${further}. All ${V.recTotal} PaymentIntents in the account reconciled by run and mode.`, `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')}; ${link(GH + 'docs/stripe-export-labeled.csv', 'PaymentIntent CSV')}; ${link(GH + 'docs/stripe-reject-proof-labeled.csv', 'REJECT proof CSV')}; ${verifyCmd}`, LB.generatedAt.slice(0, 10)],
+  ['Budget holds under concurrent orders', `Primary: labeled run: ${LB.concurrent.orders} concurrent orders over budget, ${Math.max(...LB.concurrent.chargedWithVerifier)} charged with the verifier, ${Math.max(...LB.concurrent.chargedWithout)} without. Further: ${M.runs} earlier runs, ${V.concWith} vs ${V.concWithout} in each`, `${link('/mandate/stripe-sandbox-2026-12-04.html', 'evidence page')} (scenario F)`, LB.generatedAt.slice(0, 10)],
+  ['Revocation takes effect at the next check', `Primary: labeled run, first order after the revoke response rejected within ${fmt1(LB.revokeMaxMs)} ms. Further: ${M.runs} earlier runs, max ${V.revokeMax} ms`, `evidence page (scenario G); ${link('/mandate.html#demo', 'live demo')} "Revoke, then order"`, LB.generatedAt.slice(0, 10)],
   ['Cart signature must come from a key registered for the merchant', `Verifier tests (MERCHANT_KEY_MISMATCH); live demo "Wrong merchant"`, `${link('/mandate.html#demo', 'live demo')}; ${link(GH + 'services/verifier/src/merchant-registry.test.ts', 'test')}`, V.generatedDate],
   ['Every verdict is signed and can be recomputed', `${V.stripeSigs} signatures and hashes verified offline (3-run file); current verifier key <code>${esc(V.currentPubkey)}</code>`, `${verifyCmd}; "Verify this signature in your browser" in the ${link('/mandate.html#demo', 'live demo')}`, V.generatedDate],
   ['Automated tests (off-chain)', `${V.offchainTotal} tests, all ${S.tests.offchain.allGreen ? 'passing' : 'NOT passing'}: ` + S.tests.suites.filter((x: any) => x.group === 'offchain').map((x: any) => `${esc(x.name)} ${x.tests}`).join(' · ') + `. MCP separately: ${V.mcpLocal} local test, ${V.mcpLive} tests against a live deployment (opt-in, not counted)`, `<code>npm test</code> in each package; ${link(GH + 'scripts/build-status.mts', 'scripts/build-status.mts')}`, V.generatedDate],
@@ -194,8 +197,9 @@ ${S.evidenceFiles.map((f: any) => tr([link(GH + f.file, f.file), esc(f.date), `<
 <h2>Who</h2>
 <table>
 ${tr(['People', 'Kurt Traxl, Michael Brinkmann'])}
-${tr(['Operator', `NORTH7 GmbH, Betriebsstraße 12, 4213 Unterweitersdorf, Austria (${link('/impressum_en.html', 'legal notice')})`])}
-${tr(['License', 'MIT (LICENSE file in the repository; copyright line: NORTH7 Paradox Software LTD, Ireland)'])}
+${tr(['Website operator', `NORTH7 GmbH, Austria (per ${link('/impressum_en.html', 'legal notice')})`])}
+${tr(['Code licence', 'MIT'])}
+${tr(['Copyright holder', 'NORTH7 Paradox Software Ltd, Ireland (per LICENSE)'])}
 ${tr(['Repository', link('https://github.com/a10102010/agent-mandate', 'github.com/a10102010/agent-mandate')])}
 ${tr(['Contact', '<a href="mailto:terminal@north7.ai">terminal@north7.ai</a>'])}
 </table>
