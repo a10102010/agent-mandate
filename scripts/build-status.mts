@@ -132,6 +132,7 @@ const status = {
     suites, onchain,
   },
   stripe, latency, violationCodes, live, evidenceFiles,
+  incidents: JSON.parse(readFileSync(join(ROOT, 'docs/incidents.json'), 'utf8')),
 };
 writeFileSync(join(ROOT, 'docs/status.json'), JSON.stringify(status, null, 2) + '\n');
 log('wrote docs/status.json', `offchain ${status.tests.offchain.total} (${status.tests.offchain.allGreen ? 'green' : 'RED'})`, `onchain ${onchain.passing ?? '-'}`);

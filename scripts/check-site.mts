@@ -98,6 +98,19 @@ for (const p of PAGES) {
   }
   console.log(`  values ${p.must.length} checked, internal links ${ok}/${new Set(hrefs).size} OK, forbidden list clean: ${!failures.some((f) => f.startsWith(p.local + ': forbidden'))}`);
 }
+// incidents: deployed state in status.json must match security.html and the status page
+{ const inc: any[] = S.incidents ?? JSON.parse(readFileSync(join(ROOT, 'docs/incidents.json'), 'utf8'));
+  const block = (html: string, needle: string) => { const t = html.replace(/<script[\s\S]*?<\/script>/g, ''); const i = t.indexOf(needle); if (i < 0) return null;
+    const ends = ['</li>', '<h2', '</tr>'].map((e) => t.indexOf(e, i)).filter((x) => x > 0); return t.slice(i, Math.min(...ends, t.length)).replace(/<[^>]+>/g, ' '); };
+  const sec = bodies.get(`${BASE}/mandate/security.html`) ?? '', st = bodies.get(`${BASE}/mandate/`) ?? '';
+  for (const x of inc) {
+    for (const [name, html, needle] of [['security.html', sec, x.security], ['status page', st, x.status]] as const) {
+      const b = block(html, needle); if (b === null) { fail(`incident ${x.id}: "${needle}" not found on ${name}`); continue; }
+      if (x.deployed && /not (yet )?deployed|older code|still runs/i.test(b)) fail(`incident ${x.id} is deployed in status.json, but ${name} says otherwise: "${b.trim().slice(0, 160)}"`);
+      if (!x.deployed && !/not deployed/i.test(b)) fail(`incident ${x.id} is NOT deployed in status.json, but ${name} does not say "not deployed"`);
+    }
+  }
+  console.log(`incidents checked against security.html and status page: ${inc.length}`); }
 // total PaymentIntents must be the same on mandate.html and on the status page
 { const tot = (b: string) => b.match(/total \d+ \+ \d+ \+ \d+ = (\d+) PaymentIntents/)?.[1];
   const a = tot(bodies.get(`${BASE}/mandate.html`) ?? ''), b = tot(bodies.get(`${BASE}/mandate/`) ?? '');

@@ -1,0 +1,10 @@
+[
+  { "id": "verifier-key-public", "date": "2026-12-04", "deployed": true,
+    "security": "Hosted verifier signing key was public, rotated", "status": "Verifier signing key" },
+  { "id": "merchant-key-binding", "date": "2026-12-04", "deployed": true,
+    "security": "Merchant key was not bound to the merchant", "status": "did not bind the cart signature to the merchant" },
+  { "id": "fail-closed", "date": "2026-12-04", "deployed": true,
+    "security": "fall back silently to in-memory state", "status": "fell back to in-memory mode" },
+  { "id": "onchain-binding", "date": "2026-12-04", "deployed": false,
+    "security": "settle does not bind the payout to the cleared merchant", "status": "On-chain program:" }
+]

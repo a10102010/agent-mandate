@@ -51,7 +51,7 @@ const V: Record<string, string | number> = {
     const L = S.stripe.labeled, W = S.stripe.v2; const total = L.paymentIntents + W.paymentIntents + M.paymentIntents;
     const match = total === S.stripe.reconciliation?.total;
     return { lbTag: JSON.parse(readFileSync(join(ROOT, 'docs', L.file), 'utf8')).runs[0].runTag, lbChecks: `${L.checksPassed}/${L.checksTotal}`, lbPIs: L.paymentIntents,
-      v2Checks: `${W.checksPassed}/${W.checksTotal}`, v2PIs: W.paymentIntents, stripeTotalPIs: total,
+      v2Checks: `${W.checksPassed}/${W.checksTotal}`, v2PIs: W.paymentIntents, stripeTotalPIs: total, stripeAllRuns: L.runs + W.runs + M.runs,
       recMatch: match ? 'matches' : 'DOES NOT MATCH', recMatchDe: match ? 'stimmt überein' : 'STIMMT NICHT',
       enforceDeviations: L.deviations + W.deviations + M.deviations,
       lbRevoke: fmt1(L.revokeMaxMs), lbRevokeDe: de(fmt1(L.revokeMaxMs)), latFile: S.latency.file, stripeMainFile: 'docs/' + M.file };
