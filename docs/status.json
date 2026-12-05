@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-04T21:00:01.450Z",
+  "generatedAt": "2026-12-05T15:50:50.250Z",
   "commits": {
-    "repo": "355ea09",
+    "repo": "5a1f223",
     "repoBranch": "status-page",
     "deployedVerifier": "8dcc7c9",
-    "deployedSite": "3334527"
+    "deployedSite": "0a792e5"
   },
   "tests": {
     "offchain": {
@@ -402,7 +402,7 @@
         "otherKey": 0
       },
       "service": "mandate-clearing",
-      "uptime": 2023.226585319
+      "uptime": 69872.520905624
     },
     "pubkey": {
       "current": "3nCR3VDT841qZsY42SdjX5Uz75as5C2Qe5mzCNeyyjEc",
@@ -417,13 +417,13 @@
         }
       ]
     },
-    "fetchedAt": "2026-12-04T20:59:57.395Z"
+    "fetchedAt": "2026-12-05T15:50:46.562Z"
   },
   "evidenceFiles": [
     {
       "file": "docs/SECURITY.md",
       "date": "2026-12-04",
-      "sha256": "95c07e1677409c9d49a8adcd8b508076bcebca2dc1c3d171042fb7d085155a22",
+      "sha256": "18d0cb967e96dab640f59b51e5f87475e36a4be65ed69a2c6be779ee11d4e194",
       "bytes": 6507,
       "superseded": false
     },
@@ -531,6 +531,36 @@
       "sha256": "add8ec0bfd58ff51a9ca3ac36d2e4bc56621ed6a90762057a057e1963bb04d73",
       "bytes": 2022,
       "superseded": false
+    }
+  ],
+  "incidents": [
+    {
+      "id": "verifier-key-public",
+      "date": "2026-12-04",
+      "deployed": true,
+      "security": "Hosted verifier signing key was public, rotated",
+      "status": "Verifier signing key"
+    },
+    {
+      "id": "merchant-key-binding",
+      "date": "2026-12-04",
+      "deployed": true,
+      "security": "Merchant key was not bound to the merchant",
+      "status": "did not bind the cart signature to the merchant"
+    },
+    {
+      "id": "fail-closed",
+      "date": "2026-12-04",
+      "deployed": true,
+      "security": "fall back silently to in-memory state",
+      "status": "fell back to in-memory mode"
+    },
+    {
+      "id": "onchain-binding",
+      "date": "2026-12-04",
+      "deployed": false,
+      "security": "settle does not bind the payout to the cleared merchant",
+      "status": "On-chain program:"
     }
   ]
 }
